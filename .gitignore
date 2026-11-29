@@ -1,0 +1,38 @@
+# Unity gitignore
+Library/
+Temp/
+Logs/
+UserSettings/
+PackageCache/
+*.slnx
+*.user
+*.sln
+*.userprefs
+*.pidb
+*.pdb
+*.suo
+*.obj
+*.cache
+*.dll
+*.exe
+*.master
+*.vspscc
+*.scc
+_ReSharper*/
+*.unityproj
+*.unityproj.user
+*.boo
+*.js
+*.ts
+*.meta.unity
+# Gradle
+.gradle
+# iOS
+build/
+DerivedData/
+# Visual Studio
+*.csproj
+*.sln
+# OS
+.DS_Store
+Thumbs.db
