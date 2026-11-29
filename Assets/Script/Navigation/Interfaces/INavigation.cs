@@ -20,4 +20,5 @@ public interface INavigation
     float AngularSpeed { get; set; }
     bool Warp(Vector3 position);
     float RemainingDistance { get; }
+    bool TryGetValidPosition(Vector3 position, float horizontalRange, float verticalRange, out Vector3 validPosition);
 }
