@@ -1,3 +1,4 @@
+
 using System;
 
 public class StateMachine
@@ -7,6 +8,8 @@ public class StateMachine
 
     private bool isTransitioning;
     private bool isInitialized;
+
+    public State CurrentState => currentState;
 
     public void Initialize(State initialState)
     {

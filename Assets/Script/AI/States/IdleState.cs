@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class IdleState : State
@@ -6,23 +5,12 @@ public class IdleState : State
     private readonly Awareness awareness;
     private readonly SoundAwareness soundAwareness;
 
-    private ChaseState chaseState;
-    private InvestigateState investigateState;
+    public override StateType Type => StateType.Idle;
 
-    public IdleState(StateMachine stateMachine, Awareness awareness, SoundAwareness soundAwareness) : base(stateMachine)
+    public IdleState(TransitionTable transitionTable, Awareness awareness, SoundAwareness soundAwareness) : base(transitionTable)
     {
         this.awareness = awareness;
         this.soundAwareness = soundAwareness;
-    }
-
-    public void SetChaseState(ChaseState chaseState)
-    {
-        this.chaseState = chaseState;
-    }
-
-    public void SetInvestigateState(InvestigateState investigateState)
-    {
-        this.investigateState = investigateState;
     }
 
     public override void Enter()
@@ -31,10 +19,6 @@ public class IdleState : State
         awareness.InvestigationRequired += OnInvestigationRequired;
 
         soundAwareness.SoundDetected += OnSoundDetected;
-    }
-
-    public override void Update()
-    {
     }
 
     public override void Exit()
@@ -47,19 +31,25 @@ public class IdleState : State
 
     private void OnPlayerIdentified(Transform player)
     {
-        chaseState.SetTarget(player);
-        RequestTransition(chaseState);
+        RequestTransition(
+            TransitionEvent.PlayerDetected,
+            player
+        );
     }
 
     private void OnInvestigationRequired(Vector3 position)
     {
-        investigateState.SetTargetPosition(position);
-        RequestTransition(investigateState);
+        RequestTransition(
+            TransitionEvent.InvestigationRequired,
+            position
+        );
     }
 
     private void OnSoundDetected(Vector3 position, float intensity)
     {
-        investigateState.SetTargetPosition(position);
-        RequestTransition(investigateState);
+        RequestTransition(
+            TransitionEvent.SoundDetected,
+            position
+        );
     }
 }

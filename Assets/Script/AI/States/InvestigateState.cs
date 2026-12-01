@@ -1,4 +1,4 @@
-
+using System;
 using UnityEngine;
 
 public class InvestigateState : State
@@ -6,29 +6,21 @@ public class InvestigateState : State
     private readonly Awareness awareness;
     private readonly INavigation navigation;
 
-    private ChaseState chaseState;
-    private SearchState searchState;
-
     private Vector3 targetPosition;
 
-    public InvestigateState(StateMachine stateMachine, Awareness awareness, INavigation navigation) : base(stateMachine)
+    public override StateType Type => StateType.Investigate;
+
+    public InvestigateState(TransitionTable transitionTable, Awareness awareness, INavigation navigation) : base(transitionTable)
     {
         this.awareness = awareness;
         this.navigation = navigation;
     }
 
-    public void SetChaseState(ChaseState chaseState)
+    public override void OnTransition(object data)
     {
-        this.chaseState = chaseState;
-    }
+        if (data is not Vector3 position)
+            throw new ArgumentException("InvestigateState requires a target position.");
 
-    public void SetSearchState(SearchState searchState)
-    {
-        this.searchState = searchState;
-    }
-
-    public void SetTargetPosition(Vector3 position)
-    {
         targetPosition = position;
     }
 
@@ -44,8 +36,10 @@ public class InvestigateState : State
     {
         if (navigation.HasReachedDestination)
         {
-            searchState.SetTargetPosition(targetPosition);
-            RequestTransition(searchState);
+            RequestTransition(
+                TransitionEvent.InvestigationCompleted,
+                targetPosition
+            );
         }
     }
 
@@ -58,8 +52,9 @@ public class InvestigateState : State
 
     private void OnPlayerIdentified(Transform player)
     {
-        chaseState.SetTarget(player);
-
-        RequestTransition(chaseState);
+        RequestTransition(
+            TransitionEvent.PlayerDetected,
+            player
+        );
     }
 }

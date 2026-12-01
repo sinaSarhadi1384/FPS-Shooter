@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -15,6 +14,7 @@ public class AgentController : MonoBehaviour
     private NavigationTargetTracker targetTracker;
 
     private StateMachine stateMachine;
+    private TransitionTable transitionTable;
 
     private void Awake()
     {
@@ -30,7 +30,7 @@ public class AgentController : MonoBehaviour
     private void InitializeReferences()
     {
         awareness = GetComponent<Awareness>();
-        soundAwareness  = GetComponent<SoundAwareness>();
+        soundAwareness = GetComponent<SoundAwareness>();
         navigation = GetComponent<NavMeshNavigation>();
         targetTracker = GetComponent<NavigationTargetTracker>();
     }
@@ -39,44 +39,114 @@ public class AgentController : MonoBehaviour
     {
         stateMachine = new StateMachine();
 
+        transitionTable = new TransitionTable(stateMachine);
+
         IdleState idleState = new IdleState(
-            stateMachine,
+            transitionTable,
             awareness,
             soundAwareness
         );
 
         ChaseState chaseState = new ChaseState(
-            stateMachine,
+            transitionTable,
             awareness,
             targetTracker,
             navigation
         );
 
         InvestigateState investigateState = new InvestigateState(
-            stateMachine,
+            transitionTable,
             awareness,
             navigation
         );
 
         SearchState searchState = new SearchState(
-            stateMachine,
+            transitionTable,
             awareness,
             soundAwareness,
             navigation
         );
 
-        idleState.SetChaseState(chaseState);
-        idleState.SetInvestigateState(investigateState);
+        RegisterStates(
+            idleState,
+            chaseState,
+            investigateState,
+            searchState
+        );
 
-        chaseState.SetInvestigateState(investigateState);
-
-        investigateState.SetChaseState(chaseState);
-        investigateState.SetSearchState(searchState);
-
-        searchState.SetChaseState(chaseState);
-        searchState.SetIdleState(idleState);
-        searchState.SetInvestigateState(investigateState);
+        RegisterTransitions();
 
         stateMachine.Initialize(idleState);
+    }
+
+    private void RegisterStates(params State[] states)
+    {
+        foreach (State state in states)
+        {
+            transitionTable.RegisterState(state);
+        }
+    }
+
+    private void RegisterTransitions()
+    {
+        transitionTable.AddTransition(
+            StateType.Idle,
+            TransitionEvent.PlayerDetected,
+            StateType.Chase
+        );
+
+        transitionTable.AddTransition(
+            StateType.Idle,
+            TransitionEvent.SoundDetected,
+            StateType.Investigate
+        );
+
+        transitionTable.AddTransition(
+            StateType.Idle,
+            TransitionEvent.InvestigationRequired,
+            StateType.Investigate
+        );
+
+        transitionTable.AddTransition(
+            StateType.Chase,
+            TransitionEvent.PlayerLost,
+            StateType.Investigate
+        );
+
+        transitionTable.AddTransition(
+            StateType.Investigate,
+            TransitionEvent.PlayerDetected,
+            StateType.Chase
+        );
+
+        transitionTable.AddTransition(
+            StateType.Investigate,
+            TransitionEvent.InvestigationCompleted,
+            StateType.Search
+        );
+
+        transitionTable.AddTransition(
+            StateType.Search,
+            TransitionEvent.PlayerDetected,
+            StateType.Chase
+        );
+
+        transitionTable.AddTransition(
+            StateType.Search,
+            TransitionEvent.SoundDetected,
+            StateType.Investigate
+        );
+
+        transitionTable.AddTransition(
+            StateType.Search,
+            TransitionEvent.InvestigationRequired,
+            StateType.Investigate
+        );
+
+        transitionTable.AddTransition(
+            StateType.Search,
+            TransitionEvent.SearchCompleted,
+            StateType.Idle
+        );
     }
 }

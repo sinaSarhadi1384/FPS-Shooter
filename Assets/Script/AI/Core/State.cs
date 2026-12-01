@@ -1,20 +1,22 @@
 public abstract class State
 {
-    protected StateMachine stateMachine;
+    protected TransitionTable transitionTable;
 
-    protected State(StateMachine stateMachine)
+    protected State(TransitionTable transitionTable)
     {
-        this.stateMachine = stateMachine;
+        this.transitionTable = transitionTable;
     }
 
-    public abstract void Enter();
+    public abstract StateType Type { get; }
 
-    public abstract void Update();
+    public virtual void Enter() { }
+    public virtual void Update() { }
+    public virtual void Exit() { }
 
-    public abstract void Exit();
-
-    protected void RequestTransition(State nextState)
+    protected void RequestTransition(TransitionEvent transitionEvent, object data = null)
     {
-        stateMachine.ChangeState(nextState);
+        transitionTable.RequestTransition(transitionEvent, data);
     }
+
+    public virtual void OnTransition(object data) { }
 }

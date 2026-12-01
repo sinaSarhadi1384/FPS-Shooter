@@ -1,4 +1,4 @@
-
+using System;
 using UnityEngine;
 
 public class SearchState : State
@@ -7,42 +7,31 @@ public class SearchState : State
     private readonly Awareness awareness;
     private readonly SoundAwareness soundAwareness;
 
-    private ChaseState chaseState;
-    private IdleState idleState;
-    private InvestigateState investigateState;
-
-    private readonly float searchRadius = 8f;
-
+    private const float SearchRadius = 8f;
     private const int MaxAttempts = 4;
 
     private int currentAttempt;
 
     private Vector3 targetPosition;
 
-    public SearchState(StateMachine stateMachine, Awareness awareness, SoundAwareness soundAwareness, INavigation navigation) : base(stateMachine)
+    public override StateType Type => StateType.Search;
+
+    public SearchState(
+        TransitionTable transitionTable,
+        Awareness awareness,
+        SoundAwareness soundAwareness,
+        INavigation navigation) : base(transitionTable)
     {
         this.awareness = awareness;
         this.soundAwareness = soundAwareness;
         this.navigation = navigation;
     }
 
-    public void SetChaseState(ChaseState chaseState)
+    public override void OnTransition(object data)
     {
-        this.chaseState = chaseState;
-    }
+        if (data is not Vector3 position)
+            throw new ArgumentException("SearchState requires a target position.");
 
-    public void SetIdleState(IdleState idleState)
-    {
-        this.idleState = idleState;
-    }
-
-    public void SetInvestigateState(InvestigateState investigateState)
-    {
-        this.investigateState = investigateState;
-    }
-
-    public void SetTargetPosition(Vector3 position)
-    {
         targetPosition = position;
     }
 
@@ -57,7 +46,7 @@ public class SearchState : State
         navigation.Resume();
 
         if (!SelectNextDestination())
-            RequestTransition(idleState);
+            RequestTransition(TransitionEvent.SearchCompleted);
     }
 
     public override void Update()
@@ -67,12 +56,12 @@ public class SearchState : State
 
         if (currentAttempt >= MaxAttempts)
         {
-            RequestTransition(idleState);
+            RequestTransition(TransitionEvent.SearchCompleted);
             return;
         }
 
         if (!SelectNextDestination())
-            RequestTransition(idleState);
+            RequestTransition(TransitionEvent.SearchCompleted);
     }
 
     public override void Exit()
@@ -90,7 +79,7 @@ public class SearchState : State
         {
             Vector3 randomPosition = GetRandomPosition(
                 targetPosition,
-                searchRadius
+                SearchRadius
             );
 
             if (!navigation.TryGetValidPosition(
@@ -114,7 +103,7 @@ public class SearchState : State
 
     private Vector3 GetRandomPosition(Vector3 center, float radius)
     {
-        Vector2 randomOffset = Random.insideUnitCircle * radius;
+        Vector2 randomOffset = UnityEngine.Random.insideUnitCircle * radius;
 
         return center + new Vector3(
             randomOffset.x,
@@ -125,16 +114,26 @@ public class SearchState : State
 
     private void OnPlayerIdentified(Transform player)
     {
-        chaseState.SetTarget(player);
-
-        RequestTransition(chaseState);
+        RequestTransition(
+            TransitionEvent.PlayerDetected,
+            player
+        );
     }
 
     private void OnInvestigationRequired(Vector3 position)
     {
-        investigateState.SetTargetPosition(position);
+        RequestTransition(
+            TransitionEvent.InvestigationRequired,
+            position
+        );
+    }
 
-        RequestTransition(investigateState);
+    private void OnSoundDetected(Vector3 position, float intensity)
+    {
+        RequestTransition(
+            TransitionEvent.SoundDetected,
+            position
+        );
     }
 
     private bool ShouldSelectNextDestination()
@@ -146,12 +145,5 @@ public class SearchState : State
             return true;
 
         return false;
-    }
-
-    private void OnSoundDetected(Vector3 position, float intensity)
-    {
-        investigateState.SetTargetPosition(position);
-
-        RequestTransition(investigateState);
     }
 }
