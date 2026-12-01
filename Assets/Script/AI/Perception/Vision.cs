@@ -5,6 +5,7 @@ public class Vision : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Transform target;
+    [SerializeField] private CapsuleCollider targetCollider;
     [SerializeField] private Transform eyePoint;
 
     [Header("Detection Settings")]
@@ -12,13 +13,23 @@ public class Vision : MonoBehaviour
     [SerializeField] private float fieldOfView = 120f;
     [SerializeField] private float detectionInterval = 0.1f;
 
+    [Header("Collider Detection Points")]
+    [SerializeField, Range(0f, 1f)]
+    private float middlePointHeight = 0.5f;
+
     [Header("Line Of Sight")]
     [SerializeField] private LayerMask obstacleLayers;
+
+    [Header("Gizmos")]
+    [SerializeField] private bool showGizmos = true;
 
     private Awareness awareness;
 
     private bool hasVisualContact;
     private Vector3 lastKnownPosition;
+
+    private bool centerVisible;
+    private bool middleVisible;
 
     private float nextDetectionTime;
 
@@ -41,74 +52,102 @@ public class Vision : MonoBehaviour
             return false;
 
         nextDetectionTime = Time.time + detectionInterval;
-
         return true;
     }
 
     private void UpdateDetection()
     {
-        bool canSeePlayer = CanSeePlayer();
-
-        if (canSeePlayer)
+        if (TryDetectPlayer(out float observationStrength))
         {
             UpdateLastKnownPosition();
 
-            awareness.ReportVisualObservation(target, CalculateObservationStrength());
+            awareness.ReportVisualObservation(
+                target,
+                observationStrength
+            );
+
+            hasVisualContact = true;
         }
         else if (hasVisualContact)
         {
             awareness.ReportVisualContactLost(lastKnownPosition);
+            hasVisualContact = false;
         }
-
-        hasVisualContact = canSeePlayer;
     }
 
-    private bool CanSeePlayer()
+    private bool TryDetectPlayer(out float observationStrength)
     {
+        observationStrength = 0f;
+
+        centerVisible = false;
+        middleVisible = false;
+
         if (!HasValidReferences())
             return false;
 
-        if (!IsWithinDetectionRange())
+        Vector3[] points = GetDetectionPoints();
+
+        centerVisible = TryObservePoint(
+            points[0],
+            out float centerStrength
+        );
+
+        middleVisible = TryObservePoint(points[1], out float middleStrength);
+
+        if (!centerVisible && !middleVisible)
             return false;
 
-        if (!IsWithinFieldOfView())
+        observationStrength = Mathf.Max(
+            centerVisible ? centerStrength : 0f,
+            middleVisible ? middleStrength : 0f
+        );
+
+        return true;
+    }
+
+    private bool TryObservePoint(
+        Vector3 point,
+        out float observationStrength)
+    {
+        observationStrength = 0f;
+
+        Vector3 direction = point - eyePoint.position;
+        float distance = direction.magnitude;
+
+        if (distance > detectionRange)
             return false;
 
-        return HasLineOfSight();
+        float angle = Vector3.Angle(
+            eyePoint.forward,
+            direction
+        );
+
+        if (angle > fieldOfView * 0.5f)
+            return false;
+
+        if (Physics.Raycast(
+            eyePoint.position,
+            direction.normalized,
+            distance,
+            obstacleLayers,
+            QueryTriggerInteraction.Ignore))
+        {
+            return false;
+        }
+
+        float distanceFactor = 1f - (distance / detectionRange);
+
+        observationStrength =
+            Mathf.Pow(distanceFactor, 0.5f) * 10f;
+
+        return true;
     }
 
     private bool HasValidReferences()
     {
-        return target != null && eyePoint != null;
-    }
-
-    private bool IsWithinDetectionRange()
-    {
-        Vector3 directionToTarget = target.position - eyePoint.position;
-
-        return directionToTarget.sqrMagnitude <= detectionRange * detectionRange;
-    }
-
-    private bool IsWithinFieldOfView()
-    {
-        Vector3 directionToTarget = target.position - eyePoint.position;
-
-        float angle = Vector3.Angle(eyePoint.forward, directionToTarget);
-
-        return angle <= fieldOfView * 0.5f;
-    }
-
-    private bool HasLineOfSight()
-    {
-        Vector3 directionToTarget = target.position - eyePoint.position;
-
-        return !Physics.Raycast(
-            eyePoint.position,
-            directionToTarget.normalized,
-            directionToTarget.magnitude,
-            obstacleLayers,
-            QueryTriggerInteraction.Ignore
-        );
+        return target != null &&
+               targetCollider != null &&
+               eyePoint != null;
     }
 
     private void UpdateLastKnownPosition()
@@ -116,87 +155,74 @@ public class Vision : MonoBehaviour
         lastKnownPosition = target.position;
     }
 
-    private float CalculateObservationStrength()
+    private Vector3[] GetDetectionPoints()
     {
-        Vector3 directionToTarget = target.position - eyePoint.position;
-        float distance = directionToTarget.magnitude;
+        Bounds bounds = targetCollider.bounds;
 
-        float distanceFactor = 1f - (distance / detectionRange);
+        Vector3 center = bounds.center;
 
-        return Mathf.Pow(distanceFactor, 0.8f) * 10f;
+        Vector3 middle = center + Vector3.up * (bounds.extents.y * middlePointHeight);
+
+        return new Vector3[] {center, middle};
     }
 
-
-
-    private void OnDrawGizmosSelected()
+    private void OnDrawGizmos()
     {
-        if (eyePoint == null)
+        if (!showGizmos || eyePoint == null)
             return;
 
-        DrawDetectionRange();
         DrawFieldOfView();
-    }
 
-    private void DrawDetectionRange()
-    {
-        Gizmos.color = new Color(1f, 0.8f, 0f, 0.8f);
+        if (targetCollider == null)
+            return;
 
-        Gizmos.DrawWireSphere(eyePoint.position, detectionRange);
+        DrawDetectionPoints();
     }
 
     private void DrawFieldOfView()
     {
-        Vector3 origin = eyePoint.position;
-        Vector3 forward = eyePoint.forward;
+        Vector3 leftDirection = Quaternion.Euler(
+            0f,
+            -fieldOfView * 0.5f,
+            0f
+        ) * eyePoint.forward;
 
-        float halfAngle = fieldOfView * 0.5f;
-        int segments = 40;
+        Vector3 rightDirection = Quaternion.Euler(
+            0f,
+            fieldOfView * 0.5f,
+            0f
+        ) * eyePoint.forward;
 
-        Vector3 leftBoundary = Quaternion.AngleAxis(
-            -halfAngle,
-            eyePoint.up
-        ) * forward;
-
-        Vector3 rightBoundary = Quaternion.AngleAxis(
-            halfAngle,
-            eyePoint.up
-        ) * forward;
-
-        Gizmos.color = Color.cyan;
-
-        Gizmos.DrawRay(origin, leftBoundary * detectionRange);
-        Gizmos.DrawRay(origin, rightBoundary * detectionRange);
-
-        Vector3 previousPoint = origin + leftBoundary * detectionRange;
-
-        for (int i = 1; i <= segments; i++)
-        {
-            float angle = Mathf.Lerp(
-                -halfAngle,
-                halfAngle,
-                (float)i / segments
-            );
-
-            Vector3 direction =
-                Quaternion.AngleAxis(angle, eyePoint.up) * forward;
-
-            Vector3 currentPoint = origin + direction * detectionRange;
-
-            Gizmos.DrawLine(previousPoint, currentPoint);
-
-            previousPoint = currentPoint;
-        }
-
-        Gizmos.color = Color.green;
+        Gizmos.color = Color.yellow;
 
         Gizmos.DrawRay(
-            origin,
-            forward * detectionRange
+            eyePoint.position,
+            leftDirection * detectionRange
+        );
+
+        Gizmos.DrawRay(
+            eyePoint.position,
+            rightDirection * detectionRange
         );
 
         Gizmos.DrawWireSphere(
-            origin + forward * detectionRange,
-            0.15f
+            eyePoint.position,
+            detectionRange
         );
+    }
+
+    private void DrawDetectionPoints()
+    {
+        Vector3[] points = GetDetectionPoints();
+
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawSphere(points[0], 0.07f);
+
+        Gizmos.color = centerVisible ? Color.green : Color.red;
+        Gizmos.DrawLine(eyePoint.position, points[0]);
+
+        Gizmos.color = middleVisible ? Color.green : Color.red;
+        Gizmos.DrawSphere(points[1], 0.07f);
+        Gizmos.DrawLine(eyePoint.position, points[1]);
     }
 }
