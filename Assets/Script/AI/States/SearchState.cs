@@ -1,25 +1,28 @@
+
 using UnityEngine;
 
 public class SearchState : State
 {
-    private readonly PlayerDetector playerDetector;
     private readonly INavigation navigation;
+    private readonly Awareness awareness;
+    private readonly SoundAwareness soundAwareness;
 
     private ChaseState chaseState;
     private IdleState idleState;
+    private InvestigateState investigateState;
 
-    private readonly float searchDuration = 15f;
     private readonly float searchRadius = 8f;
 
-    private const int MaxAttempts = 10;
+    private const int MaxAttempts = 4;
 
-    private float searchStartTime;
+    private int currentAttempt;
+
     private Vector3 targetPosition;
 
-    public SearchState(StateMachine stateMachine, PlayerDetector playerDetector,
-        INavigation navigation) : base(stateMachine)
+    public SearchState(StateMachine stateMachine, Awareness awareness, SoundAwareness soundAwareness, INavigation navigation) : base(stateMachine)
     {
-        this.playerDetector = playerDetector;
+        this.awareness = awareness;
+        this.soundAwareness = soundAwareness;
         this.navigation = navigation;
     }
 
@@ -33,6 +36,11 @@ public class SearchState : State
         this.idleState = idleState;
     }
 
+    public void SetInvestigateState(InvestigateState investigateState)
+    {
+        this.investigateState = investigateState;
+    }
+
     public void SetTargetPosition(Vector3 position)
     {
         targetPosition = position;
@@ -40,31 +48,38 @@ public class SearchState : State
 
     public override void Enter()
     {
-        playerDetector.PlayerDetected += OnPlayerDetected;
+        soundAwareness.SoundDetected += OnSoundDetected;
+        awareness.InvestigationRequired += OnInvestigationRequired;
+        awareness.PlayerIdentified += OnPlayerIdentified;
 
-        searchStartTime = Time.time;
+        currentAttempt = 0;
 
         navigation.Resume();
-        SelectNextDestination();
+
+        if (!SelectNextDestination())
+            RequestTransition(idleState);
     }
 
     public override void Update()
     {
-        if (Time.time - searchStartTime >= searchDuration)
+        if (!ShouldSelectNextDestination())
+            return;
+
+        if (currentAttempt >= MaxAttempts)
         {
             RequestTransition(idleState);
             return;
         }
 
-        if (ShouldSelectNextDestination())
-        {
-            SelectNextDestination();
-        }
+        if (!SelectNextDestination())
+            RequestTransition(idleState);
     }
 
     public override void Exit()
     {
-        playerDetector.PlayerDetected -= OnPlayerDetected;
+        soundAwareness.SoundDetected -= OnSoundDetected;
+        awareness.InvestigationRequired -= OnInvestigationRequired;
+        awareness.PlayerIdentified -= OnPlayerIdentified;
 
         navigation.Stop();
     }
@@ -87,8 +102,11 @@ public class SearchState : State
                 continue;
             }
 
-            if (navigation.SetDestination(validPosition))
-                return true;
+            if (!navigation.SetDestination(validPosition))
+                continue;
+
+            currentAttempt++;
+            return true;
         }
 
         return false;
@@ -105,11 +123,18 @@ public class SearchState : State
         );
     }
 
-    private void OnPlayerDetected(Transform player)
+    private void OnPlayerIdentified(Transform player)
     {
         chaseState.SetTarget(player);
 
         RequestTransition(chaseState);
+    }
+
+    private void OnInvestigationRequired(Vector3 position)
+    {
+        investigateState.SetTargetPosition(position);
+
+        RequestTransition(investigateState);
     }
 
     private bool ShouldSelectNextDestination()
@@ -121,5 +146,12 @@ public class SearchState : State
             return true;
 
         return false;
+    }
+
+    private void OnSoundDetected(Vector3 position, float intensity)
+    {
+        investigateState.SetTargetPosition(position);
+
+        RequestTransition(investigateState);
     }
 }

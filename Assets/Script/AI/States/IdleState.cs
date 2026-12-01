@@ -1,13 +1,18 @@
+
 using UnityEngine;
 
 public class IdleState : State
 {
-    private readonly PlayerDetector playerDetector;
-    private ChaseState chaseState;
+    private readonly Awareness awareness;
+    private readonly SoundAwareness soundAwareness;
 
-    public IdleState(StateMachine stateMachine, PlayerDetector playerDetector) : base(stateMachine)
+    private ChaseState chaseState;
+    private InvestigateState investigateState;
+
+    public IdleState(StateMachine stateMachine, Awareness awareness, SoundAwareness soundAwareness) : base(stateMachine)
     {
-        this.playerDetector = playerDetector;
+        this.awareness = awareness;
+        this.soundAwareness = soundAwareness;
     }
 
     public void SetChaseState(ChaseState chaseState)
@@ -15,9 +20,17 @@ public class IdleState : State
         this.chaseState = chaseState;
     }
 
+    public void SetInvestigateState(InvestigateState investigateState)
+    {
+        this.investigateState = investigateState;
+    }
+
     public override void Enter()
     {
-        playerDetector.PlayerDetected += OnPlayerDetected;
+        awareness.PlayerIdentified += OnPlayerIdentified;
+        awareness.InvestigationRequired += OnInvestigationRequired;
+
+        soundAwareness.SoundDetected += OnSoundDetected;
     }
 
     public override void Update()
@@ -26,12 +39,27 @@ public class IdleState : State
 
     public override void Exit()
     {
-        playerDetector.PlayerDetected -= OnPlayerDetected;
+        awareness.PlayerIdentified -= OnPlayerIdentified;
+        awareness.InvestigationRequired -= OnInvestigationRequired;
+
+        soundAwareness.SoundDetected -= OnSoundDetected;
     }
 
-    private void OnPlayerDetected(Transform player)
+    private void OnPlayerIdentified(Transform player)
     {
         chaseState.SetTarget(player);
         RequestTransition(chaseState);
+    }
+
+    private void OnInvestigationRequired(Vector3 position)
+    {
+        investigateState.SetTargetPosition(position);
+        RequestTransition(investigateState);
+    }
+
+    private void OnSoundDetected(Vector3 position, float intensity)
+    {
+        investigateState.SetTargetPosition(position);
+        RequestTransition(investigateState);
     }
 }

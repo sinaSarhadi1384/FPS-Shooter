@@ -1,8 +1,9 @@
+
 using UnityEngine;
 
 public class InvestigateState : State
 {
-    private readonly PlayerDetector playerDetector;
+    private readonly Awareness awareness;
     private readonly INavigation navigation;
 
     private ChaseState chaseState;
@@ -10,9 +11,9 @@ public class InvestigateState : State
 
     private Vector3 targetPosition;
 
-    public InvestigateState(StateMachine stateMachine, PlayerDetector playerDetector, INavigation navigation) : base(stateMachine)
+    public InvestigateState(StateMachine stateMachine, Awareness awareness, INavigation navigation) : base(stateMachine)
     {
-        this.playerDetector = playerDetector;
+        this.awareness = awareness;
         this.navigation = navigation;
     }
 
@@ -33,7 +34,7 @@ public class InvestigateState : State
 
     public override void Enter()
     {
-        playerDetector.PlayerDetected += OnPlayerDetected;
+        awareness.PlayerIdentified += OnPlayerIdentified;
 
         navigation.Resume();
         navigation.SetDestination(targetPosition);
@@ -50,12 +51,12 @@ public class InvestigateState : State
 
     public override void Exit()
     {
-        playerDetector.PlayerDetected -= OnPlayerDetected;
+        awareness.PlayerIdentified -= OnPlayerIdentified;
 
         navigation.Stop();
     }
 
-    private void OnPlayerDetected(Transform player)
+    private void OnPlayerIdentified(Transform player)
     {
         chaseState.SetTarget(player);
 

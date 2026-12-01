@@ -1,9 +1,10 @@
+
 using System;
 using UnityEngine;
 
 public class ChaseState : State
 {
-    private readonly PlayerDetector playerDetector;
+    private readonly Awareness awareness;
     private readonly NavigationTargetTracker targetTracker;
     private readonly INavigation navigation;
 
@@ -11,10 +12,10 @@ public class ChaseState : State
 
     private Transform target;
 
-    public ChaseState(StateMachine stateMachine, PlayerDetector playerDetector,
+    public ChaseState(StateMachine stateMachine, Awareness awareness,
         NavigationTargetTracker targetTracker, INavigation navigation) : base(stateMachine)
     {
-        this.playerDetector = playerDetector;
+        this.awareness = awareness;
         this.targetTracker = targetTracker;
         this.navigation = navigation;
     }
@@ -34,7 +35,7 @@ public class ChaseState : State
 
     public override void Enter()
     {
-        playerDetector.PlayerLost += OnPlayerLost;
+        awareness.VisualContactLost += OnVisualContactLost;
 
         navigation.Resume();
         targetTracker.Track(target);
@@ -46,13 +47,13 @@ public class ChaseState : State
 
     public override void Exit()
     {
-        playerDetector.PlayerLost -= OnPlayerLost;
+        awareness.VisualContactLost -= OnVisualContactLost;
 
         targetTracker.StopTracking();
         navigation.Stop();
     }
 
-    private void OnPlayerLost(Vector3 lastKnownPosition)
+    private void OnVisualContactLost(Vector3 lastKnownPosition)
     {
         investigateState.SetTargetPosition(lastKnownPosition);
 

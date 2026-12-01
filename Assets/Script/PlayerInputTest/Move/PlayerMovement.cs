@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
+    private SoundEmitter soundEmitter;
+
     private InputHandler inputHandler;
     private Rigidbody rb;
     [SerializeField] private float moveSpeed = 5f;
@@ -11,6 +13,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void Awake()
     {
+        soundEmitter = GetComponent<SoundEmitter>();
+
         inputHandler = GetComponent<InputHandler>();    
         rb = GetComponent<Rigidbody>();    
     }
@@ -32,6 +36,19 @@ public class PlayerMovement : MonoBehaviour
         Vector3 movement = right * moveInput.x + forward * moveInput.y;
         
         Vector3 velocity = isSprinting ? movement * SprintSpeed : movement * moveSpeed ;
+
+        if(moveInput.magnitude > 0)
+        {
+            if (!isSprinting)
+            {
+                soundEmitter.Emit(10);    
+            }
+            else
+            {
+                soundEmitter.Emit(20);    
+            }
+            
+        }
 
         rb.linearVelocity = new Vector3(velocity.x, rb.linearVelocity.y , velocity.z);
     }

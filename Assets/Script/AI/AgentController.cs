@@ -1,13 +1,16 @@
+
 using UnityEngine;
 using UnityEngine.AI;
 
-[RequireComponent(typeof(PlayerDetector))]
+[RequireComponent(typeof(Awareness))]
+[RequireComponent(typeof(Vision))]
 [RequireComponent(typeof(NavMeshNavigation))]
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(NavigationTargetTracker))]
 public class AgentController : MonoBehaviour
 {
-    private PlayerDetector playerDetector;
+    private Awareness awareness;
+    private SoundAwareness soundAwareness;
     private INavigation navigation;
     private NavigationTargetTracker targetTracker;
 
@@ -26,7 +29,8 @@ public class AgentController : MonoBehaviour
 
     private void InitializeReferences()
     {
-        playerDetector = GetComponent<PlayerDetector>();
+        awareness = GetComponent<Awareness>();
+        soundAwareness  = GetComponent<SoundAwareness>();
         navigation = GetComponent<NavMeshNavigation>();
         targetTracker = GetComponent<NavigationTargetTracker>();
     }
@@ -37,29 +41,32 @@ public class AgentController : MonoBehaviour
 
         IdleState idleState = new IdleState(
             stateMachine,
-            playerDetector
+            awareness,
+            soundAwareness
         );
 
         ChaseState chaseState = new ChaseState(
             stateMachine,
-            playerDetector,
+            awareness,
             targetTracker,
             navigation
         );
 
         InvestigateState investigateState = new InvestigateState(
             stateMachine,
-            playerDetector,
+            awareness,
             navigation
         );
 
         SearchState searchState = new SearchState(
             stateMachine,
-            playerDetector,
+            awareness,
+            soundAwareness,
             navigation
         );
 
         idleState.SetChaseState(chaseState);
+        idleState.SetInvestigateState(investigateState);
 
         chaseState.SetInvestigateState(investigateState);
 
@@ -68,6 +75,7 @@ public class AgentController : MonoBehaviour
 
         searchState.SetChaseState(chaseState);
         searchState.SetIdleState(idleState);
+        searchState.SetInvestigateState(investigateState);
 
         stateMachine.Initialize(idleState);
     }
