@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -9,6 +8,7 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private InputHandler inputHandler;
+    [SerializeField] private Transform cameraRoot;
 
     [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 5f;
@@ -28,6 +28,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float crouchingHeight = 1.3f;
     [SerializeField] private float proneHeight = 0.6f;
     [SerializeField] private float slidingHeight = 0.6f;
+    [SerializeField] private float stanceTransitionSmoothTime = 0.15f;
 
     [Header("Ground Check")]
     [SerializeField] private LayerMask groundLayers;
@@ -58,7 +59,13 @@ public class PlayerMovement : MonoBehaviour
         movementSound = GetComponent<MovementSound>();
 
         movementPhysics = new MovementPhysics(body);
-        movementCollider = new MovementCollider(capsule);
+
+        movementCollider = new MovementCollider(
+            capsule,
+            cameraRoot,
+            standingHeight,
+            stanceTransitionSmoothTime
+        );
 
         groundChecker = new GroundChecker(
             capsule,
@@ -98,6 +105,8 @@ public class PlayerMovement : MonoBehaviour
         {
             UpdateMovementState();
         }
+
+        movementCollider.Update(Time.deltaTime);
 
         bool isMoving =
             inputHandler.MoveInput.sqrMagnitude > 0.01f;
@@ -237,16 +246,25 @@ public class PlayerMovement : MonoBehaviour
         if (!jumpRequested)
             return;
 
-        jumpRequested = false;
-
         if (!isGrounded || currentState == MovementState.Prone)
+        {
+            jumpRequested = false;
             return;
+        }
 
         if (currentState != MovementState.Standing)
         {
             if (!TryChangeState(MovementState.Standing))
+            {
+                jumpRequested = false;
                 return;
+            }
         }
+
+        if (movementCollider.IsChangingHeight)
+            return;
+
+        jumpRequested = false;
 
         movementSound.EmitJump();
         movementPhysics.Jump(jumpHeight);
