@@ -1,46 +1,36 @@
-
 using UnityEngine;
 
-[ExecuteAlways]
 public class WeaponGripController : MonoBehaviour
 {
     [Header("IK Targets")]
-    [SerializeField] private Transform _rightHandTarget;
-    [SerializeField] private Transform _leftHandTarget;
+    [SerializeField] private Transform rightHandTarget;
+    [SerializeField] private Transform leftHandTarget;
 
     [Header("Weapon Grip Points")]
-    [SerializeField] private Transform _rightGrip;
-    [SerializeField] private Transform _leftGrip;
+    [SerializeField] private Transform rightGrip;
+    [SerializeField] private Transform leftGrip;
 
-    private void OnEnable()
-    {
-        ApplyGripPoints();
-    }
-
-    private void OnValidate()
+    private void Update()
     {
         ApplyGripPoints();
     }
 
     private void ApplyGripPoints()
     {
-        if (_rightHandTarget == null || _leftHandTarget == null ||
-            _rightGrip == null || _leftGrip == null)
+        if (rightHandTarget == null || leftHandTarget == null ||
+            rightGrip == null || leftGrip == null)
         {
             return;
         }
 
-        AttachTarget(_rightHandTarget, _rightGrip);
-        AttachTarget(_leftHandTarget, _leftGrip);
-    }
+        rightHandTarget.SetPositionAndRotation(
+            rightGrip.position,
+            rightGrip.rotation
+        );
 
-    private void AttachTarget(Transform target, Transform grip)
-    {
-        if (target.parent == grip)
-            return;
-
-        target.SetParent(grip, false);
-        target.localPosition = Vector3.zero;
-        target.localRotation = Quaternion.identity;
+        leftHandTarget.SetPositionAndRotation(
+            leftGrip.position,
+            leftGrip.rotation
+        );
     }
 }

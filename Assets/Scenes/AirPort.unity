@@ -767,12 +767,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 191278552}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
+  m_LocalRotation: {x: 0.0761136, y: -0.26189584, z: -0.7367915, w: 0.6186725}
+  m_LocalPosition: {x: 0.04323387, y: 1.4024345, z: 0.5573578}
+  m_LocalScale: {x: 0.09999999, y: 0.10000002, z: 0.10000001}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1036639176}
+  m_Father: {fileID: 213596645}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &192429289
 MeshCollider:
@@ -914,6 +914,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 191278553}
   - {fileID: 1293378796}
   m_Father: {fileID: 304283102}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1200,6 +1201,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1247968776}
   - {fileID: 1236641096}
   m_Father: {fileID: 304283102}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -8904,8 +8906,7 @@ Transform:
   m_LocalPosition: {x: 0.0337, y: -0.0619, z: -0.232}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1247968776}
+  m_Children: []
   m_Father: {fileID: 2136966848}
   m_LocalEulerAnglesHint: {x: -102.279, y: 180, z: 0}
 --- !u!64 &852275519
@@ -9281,7 +9282,7 @@ GameObject:
   - component: {fileID: 954661907}
   - component: {fileID: 954661908}
   m_Layer: 0
-  m_Name: WeaponGripController
+  m_Name: WeaponPitchPivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9295,11 +9296,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 954661906}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1926683051}
   m_Father: {fileID: 1525243659}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &954661908
@@ -9311,13 +9313,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 954661906}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdfe8ea37c51c524eabd559e18553cfe, type: 3}
+  m_Script: {fileID: 11500000, guid: c42b35c3111286c428d2cc6063ae24fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WeaponGripController
-  _rightHandTarget: {fileID: 1247968776}
-  _leftHandTarget: {fileID: 191278553}
-  _rightGrip: {fileID: 851768891}
-  _leftGrip: {fileID: 1036639176}
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponCameraAlignment
+  _cameraRoot: {fileID: 1467716455}
+  _weaponPitchPivot: {fileID: 954661907}
+  _initialPivotRotation: {x: 0, y: 0, z: 0, w: 0}
+  _initialCameraPitch: 0
 --- !u!64 &956435860
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -9571,8 +9573,7 @@ Transform:
   m_LocalPosition: {x: -0.0716, y: 0.001, z: 0.1034}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 191278553}
+  m_Children: []
   m_Father: {fileID: 2136966848}
   m_LocalEulerAnglesHint: {x: -22.029, y: -17.1, z: -110.828}
 --- !u!4 &1037215311 stripped
@@ -10750,12 +10751,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1247968775}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
+  m_LocalRotation: {x: -0.11549272, y: 0.62590325, z: 0.76770455, w: -0.074406505}
+  m_LocalPosition: {x: 0.19000816, y: 1.3689313, z: 0.23351288}
+  m_LocalScale: {x: 0.09999998, y: 0.1, z: 0.09999999}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 851768891}
+  m_Father: {fileID: 254774537}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &1249857379
 MeshCollider:
@@ -16960,9 +16961,6 @@ PrefabInstance:
       addedObject: {fileID: 304283102}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: b42a885d2a5d4c14c802de4910d9ccee, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1926683051}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: b42a885d2a5d4c14c802de4910d9ccee, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 954661907}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b42a885d2a5d4c14c802de4910d9ccee, type: 3}
@@ -18963,6 +18961,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1926683051}
+  - component: {fileID: 1926683052}
+  - component: {fileID: 1926683053}
   m_Layer: 0
   m_Name: WeaponHolder
   m_TagString: Untagged
@@ -18985,8 +18985,39 @@ Transform:
   m_Children:
   - {fileID: 2128358680}
   - {fileID: 1258430348}
-  m_Father: {fileID: 1525243659}
+  m_Father: {fileID: 954661907}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1926683052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1926683050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c7a80221499dbb4da6cec4382150f59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponIdleSway
+  positionAmplitude: {x: 0.0004, y: 0.0005, z: 0.0003}
+  rotationAmplitude: {x: 0.04, y: 0.05, z: 0.03}
+  frequency: 0.7
+--- !u!114 &1926683053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1926683050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfe8ea37c51c524eabd559e18553cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponGripController
+  rightHandTarget: {fileID: 1247968776}
+  leftHandTarget: {fileID: 191278553}
+  rightGrip: {fileID: 851768891}
+  leftGrip: {fileID: 1036639176}
 --- !u!64 &1929589822
 MeshCollider:
   m_ObjectHideFlags: 0
