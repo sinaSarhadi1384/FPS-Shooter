@@ -3,25 +3,27 @@ using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(CapsuleCollider))]
+[RequireComponent(typeof(SoundEmitter))]
+[RequireComponent(typeof(MovementSound))]
 public class PlayerMovement : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private InputHandler inputHandler;
 
-    [Header("Movement")]
+    [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 5f;
     [SerializeField] private float sprintSpeed = 8f;
     [SerializeField] private float crouchSpeed = 2.5f;
     [SerializeField] private float proneSpeed = 1.5f;
 
-    [Header("Jump")]
+    [Header("Jump Settings")]
     [SerializeField] private float jumpHeight = 1.5f;
 
-    [Header("Slide")]
+    [Header("Slide Settings")]
     [SerializeField] private float slideSpeed = 10f;
     [SerializeField] private float slideDuration = 0.8f;
 
-    [Header("Collider")]
+    [Header("Collider Settings")]
     [SerializeField] private float standingHeight = 2f;
     [SerializeField] private float crouchingHeight = 1.3f;
     [SerializeField] private float proneHeight = 0.6f;
@@ -39,6 +41,7 @@ public class PlayerMovement : MonoBehaviour
     private MovementCollider movementCollider;
     private GroundChecker groundChecker;
     private SpaceChecker spaceChecker;
+    private MovementSound movementSound;
 
     private MovementState currentState = MovementState.Standing;
 
@@ -52,6 +55,7 @@ public class PlayerMovement : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         capsule = GetComponent<CapsuleCollider>();
+        movementSound = GetComponent<MovementSound>();
 
         movementPhysics = new MovementPhysics(body);
         movementCollider = new MovementCollider(capsule);
@@ -64,6 +68,8 @@ public class PlayerMovement : MonoBehaviour
         );
 
         spaceChecker = new SpaceChecker(capsule);
+
+        isGrounded = groundChecker.IsGrounded();
     }
 
     private void OnEnable()
@@ -78,15 +84,30 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        bool wasGrounded = isGrounded;
         isGrounded = groundChecker.IsGrounded();
+
+        if (!wasGrounded && isGrounded)
+            movementSound.EmitLanding();
 
         if (currentState == MovementState.Sliding)
         {
             UpdateSlide();
-            return;
+        }
+        else
+        {
+            UpdateMovementState();
         }
 
-        UpdateMovementState();
+        bool isMoving =
+            inputHandler.MoveInput.sqrMagnitude > 0.01f;
+
+        movementSound.UpdateFootsteps(
+            currentState,
+            isGrounded,
+            isMoving,
+            inputHandler.IsSprinting
+        );
     }
 
     private void FixedUpdate()
@@ -151,8 +172,8 @@ public class PlayerMovement : MonoBehaviour
 
         if (!inputHandler.IsCrouching)
         {
-            if (TryChangeState(MovementState.Standing))
-                return;
+            TryChangeState(MovementState.Standing);
+            return;
         }
 
         UpdateSlideDirection();
@@ -160,9 +181,7 @@ public class PlayerMovement : MonoBehaviour
         slideTimer -= Time.deltaTime;
 
         if (slideTimer <= 0f)
-        {
             TryChangeState(MovementState.Crouching);
-        }
     }
 
     private void UpdateSlideDirection()
@@ -193,22 +212,24 @@ public class PlayerMovement : MonoBehaviour
             transform.forward * input.y +
             transform.right * input.x;
 
-        direction = Vector3.ClampMagnitude(direction, 1f);
-
         movementPhysics.Move(direction, GetMovementSpeed());
     }
 
     private float GetMovementSpeed()
     {
-        return currentState switch
+        switch (currentState)
         {
-            MovementState.Crouching => crouchSpeed,
-            MovementState.Prone => proneSpeed,
+            case MovementState.Crouching:
+                return crouchSpeed;
 
-            _ => inputHandler.IsSprinting && isGrounded
-                ? sprintSpeed
-                : walkSpeed
-        };
+            case MovementState.Prone:
+                return proneSpeed;
+
+            default:
+                return inputHandler.IsSprinting && isGrounded
+                    ? sprintSpeed
+                    : walkSpeed;
+        }
     }
 
     private void HandleJump()
@@ -227,6 +248,7 @@ public class PlayerMovement : MonoBehaviour
                 return;
         }
 
+        movementSound.EmitJump();
         movementPhysics.Jump(jumpHeight);
     }
 
@@ -251,6 +273,8 @@ public class PlayerMovement : MonoBehaviour
 
         movementCollider.SetHeight(targetHeight);
         currentState = newState;
+
+        movementSound.EmitStateSound(newState);
 
         return true;
     }
