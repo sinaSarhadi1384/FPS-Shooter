@@ -52,6 +52,9 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 slideDirection;
     private float slideTimer;
 
+    public MovementState CurrentState => currentState;
+    public bool IsGrounded => isGrounded;
+
     private void Awake()
     {
         body = GetComponent<Rigidbody>();

@@ -16,6 +16,8 @@ public class PlayerCamera : MonoBehaviour
     private float yaw;
     private float pitch;
 
+    public float Pitch => pitch;
+
     private void Awake()
     {
         inputHandler = GetComponent<InputHandler>();

@@ -18,8 +18,7 @@ public class WeaponWalkMotion : MonoBehaviour
     [SerializeField] private float maxPositionOffset = 0.05f;
 
     [Header("Rotation")]
-    [SerializeField] private Vector3 rotationAmount =
-        new Vector3(2f, 2f, 2f);
+    [SerializeField] private Vector3 rotationAmount = new Vector3(2f, 2f, 2f);
     [SerializeField] private float maxRotationAngle = 5f;
 
     [Header("Smoothing")]
@@ -79,7 +78,7 @@ public class WeaponWalkMotion : MonoBehaviour
 
         Vector3 targetRotation =
             Vector3.Scale(
-                new Vector3(moveInput.y, moveInput.x, moveInput.x),
+                new Vector3(moveInput.y, moveInput.x, -moveInput.x),
                 rotationAmount
             ) + bobRotation;
 
