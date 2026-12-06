@@ -1481,6 +1481,7 @@ GameObject:
   m_Component:
   - component: {fileID: 304283102}
   - component: {fileID: 304283103}
+  - component: {fileID: 304283104}
   m_Layer: 0
   m_Name: ArmsRig
   m_TagString: Untagged
@@ -1551,6 +1552,24 @@ MonoBehaviour:
       position: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0}
     m_Visible: 1
+--- !u!114 &304283104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 304283101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfe8ea37c51c524eabd559e18553cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponGripController
+  m_Weight: 1
+  m_Data:
+    rightGrip: {fileID: 851768891}
+    leftGrip: {fileID: 1036639176}
+    rightHandTarget: {fileID: 1247968776}
+    leftHandTarget: {fileID: 191278553}
 --- !u!64 &308577595
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -19127,7 +19146,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1926683051}
   - component: {fileID: 1926683052}
-  - component: {fileID: 1926683053}
   - component: {fileID: 1926683055}
   - component: {fileID: 1926683054}
   m_Layer: 0
@@ -19169,22 +19187,6 @@ MonoBehaviour:
   positionAmplitude: {x: 0.0004, y: 0.0005, z: 0.0003}
   rotationAmplitude: {x: 0.04, y: 0.05, z: 0.03}
   frequency: 0.7
---- !u!114 &1926683053
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926683050}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdfe8ea37c51c524eabd559e18553cfe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WeaponGripController
-  rightHandTarget: {fileID: 1247968776}
-  leftHandTarget: {fileID: 191278553}
-  rightGrip: {fileID: 851768891}
-  leftGrip: {fileID: 1036639176}
 --- !u!114 &1926683054
 MonoBehaviour:
   m_ObjectHideFlags: 0
