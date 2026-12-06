@@ -768,7 +768,7 @@ Transform:
   m_GameObject: {fileID: 191278552}
   serializedVersion: 2
   m_LocalRotation: {x: 0.0761136, y: -0.26189584, z: -0.7367915, w: 0.6186725}
-  m_LocalPosition: {x: 0.04323387, y: 1.4024345, z: 0.5573578}
+  m_LocalPosition: {x: 0.061832428, y: 1.4024345, z: 0.5573578}
   m_LocalScale: {x: 0.09999999, y: 0.10000002, z: 0.10000001}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10893,7 +10893,7 @@ Transform:
   m_GameObject: {fileID: 1247968775}
   serializedVersion: 2
   m_LocalRotation: {x: -0.11549272, y: 0.62590325, z: 0.76770455, w: -0.074406505}
-  m_LocalPosition: {x: 0.19000816, y: 1.3689313, z: 0.23351288}
+  m_LocalPosition: {x: 0.20860672, y: 1.3689313, z: 0.23352051}
   m_LocalScale: {x: 0.09999998, y: 0.1, z: 0.09999999}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19128,6 +19128,8 @@ GameObject:
   - component: {fileID: 1926683051}
   - component: {fileID: 1926683052}
   - component: {fileID: 1926683053}
+  - component: {fileID: 1926683055}
+  - component: {fileID: 1926683054}
   m_Layer: 0
   m_Name: WeaponHolder
   m_TagString: Untagged
@@ -19183,6 +19185,52 @@ MonoBehaviour:
   leftHandTarget: {fileID: 191278553}
   rightGrip: {fileID: 851768891}
   leftGrip: {fileID: 1036639176}
+--- !u!114 &1926683054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1926683050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3f8486ed06cac34e9609909b80ec74f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponAimLag
+  playerRoot: {fileID: 1138449727}
+  cameraRoot: {fileID: 1467716455}
+  horizontalAmount: 0.0025
+  verticalAmount: 0.002
+  backwardAmount: 0.0015
+  maxPositionOffset: 0.025
+  yawRotationAmount: 5
+  pitchRotationAmount: 5
+  maxRotationOffset: 5
+  positionSmoothTime: 0.08
+  rotationSmoothSpeed: 14
+--- !u!114 &1926683055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1926683050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76b26a1c15934f443b148d03588de187, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponWalkMotion
+  inputHandler: {fileID: 1138449735}
+  bobFrequency: 15
+  bobPositionAmplitude: {x: 0.002, y: 0.001, z: 0.003}
+  bobRotationAmplitude: {x: 0.3, y: 0.1, z: 0.2}
+  positionAmount: {x: 0.0002, y: 0.0002, z: 0.0002}
+  maxPositionOffset: 0.0025
+  rotationAmount: {x: 1, y: 1, z: 1}
+  maxRotationAngle: 2
+  movementSmoothSpeed: 5
+  positionSmoothSpeed: 10
+  rotationSmoothSpeed: 10
 --- !u!64 &1929589822
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -20045,7 +20093,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2128358679}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.005693473, y: -0.043246232, z: 0.13040192, w: 0.9905012}
+  m_LocalRotation: {x: 0, y: 0, z: 0.13052616, w: 0.9914449}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -20053,7 +20101,7 @@ Transform:
   - {fileID: 1469905972}
   - {fileID: 2136966848}
   m_Father: {fileID: 1926683051}
-  m_LocalEulerAnglesHint: {x: 0, y: -5, z: 15}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 15}
 --- !u!1 &2136966847
 GameObject:
   m_ObjectHideFlags: 0
