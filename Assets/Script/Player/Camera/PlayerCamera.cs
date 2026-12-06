@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[RequireComponent(typeof(InputHandler))]
+[DefaultExecutionOrder(-101)]
 public class PlayerCamera : MonoBehaviour
 {
     [Header("References")]
@@ -23,7 +23,7 @@ public class PlayerCamera : MonoBehaviour
         yaw = transform.eulerAngles.y;
     }
 
-    private void LateUpdate()
+    private void Update()
     {
         Vector2 lookInput = inputHandler.LookInput;
 
@@ -33,6 +33,7 @@ public class PlayerCamera : MonoBehaviour
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
         transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
         cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
 }
