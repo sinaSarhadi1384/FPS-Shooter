@@ -44,15 +44,15 @@ public class PlayerMovement : MonoBehaviour
     private SpaceChecker spaceChecker;
     private MovementSound movementSound;
 
-    private MovementState currentState = MovementState.Standing;
+    public MovementState CurrentState { get; private set; } = MovementState.Standing;
 
     private bool isGrounded;
     private bool jumpRequested;
+    private bool hasLeftGround;
 
     private Vector3 slideDirection;
     private float slideTimer;
 
-    public MovementState CurrentState => currentState;
     public bool IsGrounded => isGrounded;
 
     private void Awake()
@@ -94,19 +94,14 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        bool wasGrounded = isGrounded;
-        isGrounded = groundChecker.IsGrounded();
+        UpdateGroundedState();
 
-        if (!wasGrounded && isGrounded)
-            movementSound.EmitLanding();
-
-        if (currentState == MovementState.Sliding)
+        if (!jumpRequested && CurrentState != MovementState.Jumping)
         {
-            UpdateSlide();
-        }
-        else
-        {
-            UpdateMovementState();
+            if (CurrentState == MovementState.Sliding)
+                UpdateSlide();
+            else
+                UpdateMovementState();
         }
 
         movementCollider.Update(Time.deltaTime);
@@ -115,7 +110,7 @@ public class PlayerMovement : MonoBehaviour
             inputHandler.MoveInput.sqrMagnitude > 0.01f;
 
         movementSound.UpdateFootsteps(
-            currentState,
+            CurrentState,
             isGrounded,
             isMoving,
             inputHandler.IsSprinting
@@ -126,6 +121,24 @@ public class PlayerMovement : MonoBehaviour
     {
         HandleJump();
         HandleMovement();
+    }
+
+    private void UpdateGroundedState()
+    {
+        bool wasGrounded = isGrounded;
+        isGrounded = groundChecker.IsGrounded();
+
+        if (!wasGrounded && isGrounded)
+            movementSound.EmitLanding();
+
+        if (CurrentState != MovementState.Jumping)
+            return;
+
+        if (!isGrounded)
+            hasLeftGround = true;
+
+        if (hasLeftGround && isGrounded)
+            ResolveLanding();
     }
 
     private void UpdateMovementState()
@@ -151,13 +164,28 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
+        if (CanSprint())
+        {
+            TryChangeState(MovementState.Sprinting);
+            return;
+        }
+
         TryChangeState(MovementState.Standing);
+    }
+
+    private bool CanSprint()
+    {
+        return isGrounded &&
+               inputHandler.IsSprinting &&
+               inputHandler.MoveInput.y > 0f &&
+               (CurrentState == MovementState.Standing ||
+                CurrentState == MovementState.Sprinting);
     }
 
     private bool CanStartSlide()
     {
-        return currentState == MovementState.Standing &&
-               inputHandler.MoveInput.y > 0f;
+        return CurrentState == MovementState.Standing ||
+               CurrentState == MovementState.Sprinting;
     }
 
     private void StartSlide()
@@ -176,6 +204,9 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateSlide()
     {
+        if (!isGrounded)
+            return;
+
         if (inputHandler.IsProne)
         {
             TryChangeState(MovementState.Prone);
@@ -212,7 +243,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleMovement()
     {
-        if (currentState == MovementState.Sliding)
+        if (CurrentState == MovementState.Sliding)
         {
             movementPhysics.Move(slideDirection, slideSpeed);
             return;
@@ -229,8 +260,11 @@ public class PlayerMovement : MonoBehaviour
 
     private float GetMovementSpeed()
     {
-        switch (currentState)
+        switch (CurrentState)
         {
+            case MovementState.Sprinting:
+                return sprintSpeed;
+
             case MovementState.Crouching:
                 return crouchSpeed;
 
@@ -238,9 +272,7 @@ public class PlayerMovement : MonoBehaviour
                 return proneSpeed;
 
             default:
-                return inputHandler.IsSprinting && isGrounded
-                    ? sprintSpeed
-                    : walkSpeed;
+                return walkSpeed;
         }
     }
 
@@ -249,33 +281,63 @@ public class PlayerMovement : MonoBehaviour
         if (!jumpRequested)
             return;
 
-        if (!isGrounded || currentState == MovementState.Prone)
+        if (!isGrounded || CurrentState == MovementState.Prone)
         {
             jumpRequested = false;
             return;
         }
 
-        if (currentState != MovementState.Standing)
+        if (CurrentState == MovementState.Crouching || CurrentState == MovementState.Sliding)
         {
-            if (!TryChangeState(MovementState.Standing))
+            if (!TryChangeState(MovementState.Jumping))
             {
                 jumpRequested = false;
                 return;
             }
+
+            jumpRequested = false;
+            hasLeftGround = false;
+
+            movementSound.EmitJump();
+            movementPhysics.Jump(jumpHeight);
+
+            return;
         }
 
         if (movementCollider.IsChangingHeight)
             return;
 
+        if (CurrentState != MovementState.Standing && CurrentState != MovementState.Sprinting)
+        {
+            jumpRequested = false;
+            return;
+        }
+
+        if (!TryChangeState(MovementState.Jumping))
+        {
+            jumpRequested = false;
+            return;
+        }
+
         jumpRequested = false;
+        hasLeftGround = false;
 
         movementSound.EmitJump();
         movementPhysics.Jump(jumpHeight);
     }
 
+    private void ResolveLanding()
+    {
+        hasLeftGround = false;
+
+        TryChangeState(MovementState.Standing);
+
+        UpdateMovementState();
+    }
+
     private bool TryChangeState(MovementState newState)
     {
-        if (currentState == newState)
+        if (CurrentState == newState)
             return true;
 
         float targetHeight = newState switch
@@ -293,7 +355,8 @@ public class PlayerMovement : MonoBehaviour
         }
 
         movementCollider.SetHeight(targetHeight);
-        currentState = newState;
+
+        CurrentState = newState;
 
         movementSound.EmitStateSound(newState);
 
