@@ -4,18 +4,18 @@ using UnityEngine;
 public class MovementSound : MonoBehaviour
 {
     [Header("Movement Intensities")]
-    [SerializeField] private float walkIntensity = 6f;
-    [SerializeField] private float sprintIntensity = 12f;
-    [SerializeField] private float crouchIntensity = 4f;
+    [SerializeField] private float walkIntensity = 3f;
+    [SerializeField] private float sprintIntensity = 6f;
+    [SerializeField] private float crouchIntensity = 1.5f;
     [SerializeField] private float proneIntensity = 1f;
-    [SerializeField] private float slideIntensity = 8f;
+    [SerializeField] private float slideIntensity = 5f;
 
     [Header("Action Intensities")]
     [SerializeField] private float jumpIntensity = 4f;
-    [SerializeField] private float landingIntensity = 10f;
+    [SerializeField] private float landingIntensity = 6f;
 
     [Header("Footstep Settings")]
-    [SerializeField] private float footstepInterval = 0.15f;
+    [SerializeField] private float footstepInterval = 0.45f;
 
     private SoundEmitter soundEmitter;
     private float soundTimer;
@@ -28,8 +28,7 @@ public class MovementSound : MonoBehaviour
     public void UpdateFootsteps(
         MovementState state,
         bool isGrounded,
-        bool isMoving,
-        bool isSprinting)
+        bool isMoving)
     {
         if (!isGrounded || (!isMoving && state != MovementState.Sliding))
         {
@@ -39,10 +38,11 @@ public class MovementSound : MonoBehaviour
 
         float intensity = state switch
         {
+            MovementState.Sprinting => sprintIntensity,
             MovementState.Crouching => crouchIntensity,
             MovementState.Prone => proneIntensity,
             MovementState.Sliding => slideIntensity,
-            _ => isSprinting ? sprintIntensity : walkIntensity
+            _ => walkIntensity
         };
 
         soundTimer -= Time.deltaTime;

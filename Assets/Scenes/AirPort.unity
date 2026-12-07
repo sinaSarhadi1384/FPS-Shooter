@@ -10215,13 +10215,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8bb587ee3a8eaca4b8e2eab3cdf45ed4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovementSound
-  walkIntensity: 6
-  sprintIntensity: 12
-  crouchIntensity: 4
+  walkIntensity: 10
+  sprintIntensity: 20
+  crouchIntensity: 3
   proneIntensity: 1
-  slideIntensity: 8
-  jumpIntensity: 4
-  landingIntensity: 10
+  slideIntensity: 15
+  jumpIntensity: 5
+  landingIntensity: 15
   footstepInterval: 0.15
 --- !u!64 &1138898125
 MeshCollider:
@@ -19205,7 +19205,7 @@ MonoBehaviour:
   verticalAmount: 0.002
   backwardAmount: 0.0015
   maxPositionOffset: 0.025
-  yawRotationAmount: 5
+  yawRotationAmount: 10
   pitchRotationAmount: 5
   maxRotationOffset: 5
   positionSmoothTime: 0.08

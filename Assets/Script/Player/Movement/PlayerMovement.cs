@@ -44,7 +44,10 @@ public class PlayerMovement : MonoBehaviour
     private SpaceChecker spaceChecker;
     private MovementSound movementSound;
 
-    public MovementState CurrentState { get; private set; } = MovementState.Standing;
+    public MovementState CurrentState { get; private set; } =
+        MovementState.Standing;
+
+    public bool IsGrounded => isGrounded;
 
     private bool isGrounded;
     private bool jumpRequested;
@@ -52,8 +55,6 @@ public class PlayerMovement : MonoBehaviour
 
     private Vector3 slideDirection;
     private float slideTimer;
-
-    public bool IsGrounded => isGrounded;
 
     private void Awake()
     {
@@ -106,14 +107,12 @@ public class PlayerMovement : MonoBehaviour
 
         movementCollider.Update(Time.deltaTime);
 
-        bool isMoving =
-            inputHandler.MoveInput.sqrMagnitude > 0.01f;
+        bool isMoving = inputHandler.MoveInput.sqrMagnitude > 0.01f;
 
         movementSound.UpdateFootsteps(
             CurrentState,
             isGrounded,
-            isMoving,
-            inputHandler.IsSprinting
+            isMoving
         );
     }
 
@@ -190,6 +189,9 @@ public class PlayerMovement : MonoBehaviour
 
     private void StartSlide()
     {
+        if (!TryChangeState(MovementState.Sliding))
+            return;
+
         Vector2 input = inputHandler.MoveInput;
 
         Vector3 direction =
@@ -198,8 +200,6 @@ public class PlayerMovement : MonoBehaviour
 
         slideDirection = direction.normalized;
         slideTimer = slideDuration;
-
-        TryChangeState(MovementState.Sliding);
     }
 
     private void UpdateSlide()
@@ -215,7 +215,9 @@ public class PlayerMovement : MonoBehaviour
 
         if (!inputHandler.IsCrouching)
         {
-            TryChangeState(MovementState.Standing);
+            if (!TryChangeState(MovementState.Standing))
+                TryChangeState(MovementState.Crouching);
+
             return;
         }
 
@@ -287,39 +289,18 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        if (CurrentState == MovementState.Crouching || CurrentState == MovementState.Sliding)
-        {
-            if (!TryChangeState(MovementState.Jumping))
-            {
-                jumpRequested = false;
-                return;
-            }
-
-            jumpRequested = false;
-            hasLeftGround = false;
-
-            movementSound.EmitJump();
-            movementPhysics.Jump(jumpHeight);
-
-            return;
-        }
-
-        if (movementCollider.IsChangingHeight)
-            return;
-
-        if (CurrentState != MovementState.Standing && CurrentState != MovementState.Sprinting)
-        {
-            jumpRequested = false;
-            return;
-        }
-
-        if (!TryChangeState(MovementState.Jumping))
+        if (CurrentState != MovementState.Standing &&
+            CurrentState != MovementState.Sprinting &&
+            CurrentState != MovementState.Crouching &&
+            CurrentState != MovementState.Sliding)
         {
             jumpRequested = false;
             return;
         }
 
         jumpRequested = false;
+
+        CurrentState = MovementState.Jumping;
         hasLeftGround = false;
 
         movementSound.EmitJump();
@@ -330,9 +311,28 @@ public class PlayerMovement : MonoBehaviour
     {
         hasLeftGround = false;
 
-        TryChangeState(MovementState.Standing);
+        if (inputHandler.IsProne)
+        {
+            TryChangeState(MovementState.Prone);
+            return;
+        }
 
-        UpdateMovementState();
+        if (inputHandler.IsCrouching)
+        {
+            TryChangeState(MovementState.Crouching);
+            return;
+        }
+
+        if (TryChangeState(MovementState.Standing))
+        {
+            UpdateMovementState();
+            return;
+        }
+
+        if (TryChangeState(MovementState.Crouching))
+            return;
+
+        TryChangeState(MovementState.Prone);
     }
 
     private bool TryChangeState(MovementState newState)
