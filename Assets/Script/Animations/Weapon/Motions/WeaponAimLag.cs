@@ -1,25 +1,9 @@
 using UnityEngine;
 
-public class WeaponAimLag : MonoBehaviour
+public class WeaponAimLag
 {
-    [Header("References")]
-    [SerializeField] private Transform playerRoot;
-    [SerializeField] private Transform cameraRoot;
-
-    [Header("Position Lag")]
-    [SerializeField] private float horizontalAmount = 0.0025f;
-    [SerializeField] private float verticalAmount = 0.002f;
-    [SerializeField] private float backwardAmount = 0.0015f;
-    [SerializeField] private float maxPositionOffset = 0.025f;
-
-    [Header("Rotation Lag")]
-    [SerializeField] private float yawRotationAmount = 0.5f;
-    [SerializeField] private float pitchRotationAmount = 0.5f;
-    [SerializeField] private float maxRotationOffset = 5f;
-
-    [Header("Smoothing")]
-    [SerializeField] private float positionSmoothTime = 0.08f;
-    [SerializeField] private float rotationSmoothSpeed = 14f;
+    private readonly Transform playerRoot;
+    private readonly Transform cameraRoot;
 
     private Vector3 currentOffset;
     private Vector3 offsetVelocity;
@@ -29,18 +13,16 @@ public class WeaponAimLag : MonoBehaviour
     private float previousYaw;
     private float previousPitch;
 
-    private void Awake()
+    public WeaponAimLag(Transform playerRoot, Transform cameraRoot)
     {
+        this.playerRoot = playerRoot;
+        this.cameraRoot = cameraRoot;
+
         previousYaw = playerRoot.eulerAngles.y;
         previousPitch = GetPitch();
     }
 
-    private void Update()
-    {
-        ApplyAimLag();
-    }
-
-    private void ApplyAimLag()
+    public void CalculateMotion(WeaponPresentationProfile profile, float deltaTime, out Vector3 positionOffset, out Quaternion rotationOffset)
     {
         float currentYaw = playerRoot.eulerAngles.y;
         float currentPitch = GetPitch();
@@ -52,45 +34,47 @@ public class WeaponAimLag : MonoBehaviour
         previousPitch = currentPitch;
 
         Vector3 targetOffset = new Vector3(
-            -yawDelta * horizontalAmount,
-            -pitchDelta * verticalAmount,
+            -yawDelta * profile.horizontalLagAmount,
+            -pitchDelta * profile.verticalLagAmount,
             -Mathf.Sqrt(
                 yawDelta * yawDelta +
                 pitchDelta * pitchDelta
-            ) * backwardAmount
+            ) * profile.backwardLagAmount
         );
 
         targetOffset = Vector3.ClampMagnitude(
             targetOffset,
-            maxPositionOffset
+            profile.maxLagPositionOffset
         );
 
         currentOffset = Vector3.SmoothDamp(
             currentOffset,
             targetOffset,
             ref offsetVelocity,
-            positionSmoothTime
+            profile.lagPositionSmoothTime,
+            Mathf.Infinity,
+            deltaTime
         );
 
         currentOffset = Vector3.ClampMagnitude(
             currentOffset,
-            maxPositionOffset
+            profile.maxLagPositionOffset
         );
 
         Quaternion targetRotationOffset = Quaternion.Euler(
-            -pitchDelta * pitchRotationAmount,
-            -yawDelta * yawRotationAmount,
+            -pitchDelta * profile.pitchLagRotationAmount,
+            -yawDelta * profile.yawLagRotationAmount,
             0f
         );
 
         targetRotationOffset = Quaternion.RotateTowards(
             Quaternion.identity,
             targetRotationOffset,
-            maxRotationOffset
+            profile.maxLagRotationOffset
         );
 
         float rotationBlend =
-            1f - Mathf.Exp(-rotationSmoothSpeed * Time.deltaTime);
+            1f - Mathf.Exp(-profile.lagRotationSmoothSpeed * deltaTime);
 
         currentRotationOffset = Quaternion.Slerp(
             currentRotationOffset,
@@ -101,14 +85,11 @@ public class WeaponAimLag : MonoBehaviour
         currentRotationOffset = Quaternion.RotateTowards(
             Quaternion.identity,
             currentRotationOffset,
-            maxRotationOffset
+            profile.maxLagRotationOffset
         );
 
-        Vector3 basePosition = transform.localPosition;
-        Quaternion baseRotation = transform.localRotation;
-
-        transform.localPosition = basePosition + currentOffset;
-        transform.localRotation = baseRotation * currentRotationOffset;
+        positionOffset = currentOffset;
+        rotationOffset = currentRotationOffset;
     }
 
     private float GetPitch()
