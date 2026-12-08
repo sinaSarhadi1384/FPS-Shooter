@@ -48,7 +48,7 @@ public class PlayerAnimationController : MonoBehaviour
         ValidateAnimatorParameters();
     }
 
-    private void Update()
+    private void LateUpdate()
     {
         UpdateMovementParameters();
         UpdateStateParameters();

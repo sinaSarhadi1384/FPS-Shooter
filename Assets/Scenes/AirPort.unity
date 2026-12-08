@@ -10140,7 +10140,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.6053963
+  m_Radius: 0.33263385
   m_Height: 1.9000001
   m_Direction: 1
   m_Center: {x: 0, y: 0.9234474, z: 0.39572525}
@@ -17980,11 +17980,6 @@ MonoBehaviour:
   spine02: {fileID: 620365319}
   spineTarget: {fileID: 1092486504}
   weaponHolderPivot: {fileID: 954661907}
---- !u!95 &1673558716 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: b42a885d2a5d4c14c802de4910d9ccee, type: 3}
-  m_PrefabInstance: {fileID: 1525243658}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1673558717
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17997,11 +17992,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 17c24973c3d5ddc4dab41f6f7676e56e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
-  animator: {fileID: 1673558716}
-  playerMovement: {fileID: 1138449734}
-  playerRigidbody: {fileID: 1138449731}
-  inputHandler: {fileID: 1138449735}
-  playerCamera: {fileID: 1138449736}
 --- !u!64 &1676874362
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -19201,13 +19191,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponAimLag
   playerRoot: {fileID: 1138449727}
   cameraRoot: {fileID: 1467716455}
-  horizontalAmount: 0.0025
+  horizontalAmount: 0.003
   verticalAmount: 0.002
   backwardAmount: 0.0015
   maxPositionOffset: 0.025
-  yawRotationAmount: 10
+  yawRotationAmount: 5
   pitchRotationAmount: 5
-  maxRotationOffset: 5
+  maxRotationOffset: 15
   positionSmoothTime: 0.08
   rotationSmoothSpeed: 14
 --- !u!114 &1926683055
@@ -19230,7 +19220,7 @@ MonoBehaviour:
   maxPositionOffset: 0.05
   rotationAmount: {x: 2, y: 2, z: 10}
   maxRotationAngle: 25
-  movementSmoothSpeed: 2.5
+  movementSmoothSpeed: 5
   positionSmoothSpeed: 5
   rotationSmoothSpeed: 5
 --- !u!64 &1929589822
