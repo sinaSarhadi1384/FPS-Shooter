@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2061dedace15724449c8ea13807a35b2, type: 3}
+  m_Name: M4PresentationProfile
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponPresentationProfile
+  idlePositionAmplitude: {x: 0.0004, y: 0.0005, z: 0.0003}
+  idleRotationAmplitude: {x: 0.04, y: 0.05, z: 0.03}
+  idleFrequency: 0.7
+  bobFrequency: 15
+  bobPositionAmplitude: {x: 0.006, y: 0.004, z: 0.008}
+  bobRotationAmplitude: {x: 0.8, y: 0.3, z: 0.4}
+  walkPositionAmount: {x: 0.02, y: 0.02, z: 0.02}
+  maxWalkPositionOffset: 0.05
+  walkRotationAmount: {x: 2, y: 2, z: 2}
+  maxWalkRotationAngle: 25
+  movementSmoothSpeed: 5
+  positionSmoothSpeed: 10
+  rotationSmoothSpeed: 10
+  horizontalLagAmount: 0.003
+  verticalLagAmount: 0.002
+  backwardLagAmount: 0.0015
+  maxLagPositionOffset: 0.025
+  yawLagRotationAmount: 5
+  pitchLagRotationAmount: 5
+  maxLagRotationOffset: 15
+  lagPositionSmoothTime: 0.08
+  lagRotationSmoothSpeed: 14
