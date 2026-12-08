@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class WeaponMotionController : MonoBehaviour
 {
+    [SerializeField] private PlayerMovement playerMovement;
     [Header("References")]
     [SerializeField] private WeaponPresentation weaponPresentation;
     [SerializeField] private InputHandler inputHandler;
@@ -15,10 +16,18 @@ public class WeaponMotionController : MonoBehaviour
     private Vector3 initialPosition;
     private Quaternion initialRotation;
 
+    private MovementState currentMovementState;
+
+    private Vector3 currentPosePosition;
+    private Quaternion currentPoseRotation = Quaternion.identity;
+
+    private Vector3 targetPosePosition;
+    private Quaternion targetPoseRotation = Quaternion.identity;
+
     private void Awake()
     {
-        if (weaponPresentation == null || weaponPresentation.Profile == null ||
-            inputHandler == null || playerRoot == null || cameraRoot == null)
+        if (weaponPresentation == null || weaponPresentation.Profile == null || inputHandler == null ||
+            playerRoot == null || cameraRoot == null || playerMovement == null)
         {
             Debug.LogError(
                 "WeaponMotionController references are incomplete.",
@@ -35,6 +44,9 @@ public class WeaponMotionController : MonoBehaviour
 
         initialPosition = transform.localPosition;
         initialRotation = transform.localRotation;
+        
+        currentMovementState = playerMovement.CurrentState;
+        UpdateTargetPose();
     }
 
     private void Update()
@@ -62,14 +74,60 @@ public class WeaponMotionController : MonoBehaviour
             out Quaternion lagRotation
         );
 
-        Vector3 finalPosition =
-            idlePosition + walkPosition + lagPosition;
+        UpdateMovementPose(deltaTime);
 
-        Quaternion finalRotation =
-            idleRotation * walkRotation * lagRotation;
+        Vector3 finalPosition = idlePosition + walkPosition + lagPosition + currentPosePosition;
+
+        Quaternion finalRotation = idleRotation * walkRotation * lagRotation * currentPoseRotation;
 
         transform.localPosition = initialPosition + finalPosition;
         transform.localRotation = initialRotation * finalRotation;
+    }
+
+    private void UpdateTargetPose()
+    {
+        WeaponMovementPose[] poses = weaponPresentation.Profile.movementPoses;
+
+        foreach (WeaponMovementPose pose in poses)
+        {
+            if (pose.movementState != currentMovementState)
+                continue;
+
+            targetPosePosition = pose.positionOffset;
+            targetPoseRotation = Quaternion.Euler(pose.rotationOffset);
+
+            return;
+        }
+
+        targetPosePosition = Vector3.zero;
+        targetPoseRotation = Quaternion.identity;
+    }
+
+    private void UpdateMovementPose(float deltaTime)
+    {
+        MovementState newState = playerMovement.CurrentState;
+
+        if (newState != currentMovementState)
+        {
+            currentMovementState = newState;
+            UpdateTargetPose();
+        }
+
+        float blend = 1f - Mathf.Exp(
+            -weaponPresentation.Profile.poseTransitionSpeed * deltaTime
+        );
+
+        currentPosePosition = Vector3.Lerp(
+            currentPosePosition,
+            targetPosePosition,
+            blend
+        );
+
+        currentPoseRotation = Quaternion.Slerp(
+            currentPoseRotation,
+            targetPoseRotation,
+            blend
+        );
     }
 
     private void OnDisable()

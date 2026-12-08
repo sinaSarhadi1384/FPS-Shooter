@@ -1,8 +1,31 @@
 using UnityEngine;
+using System;
+
+[Serializable]
+public class WeaponMovementPose
+{
+    public MovementState movementState;
+
+    public Vector3 positionOffset;
+
+    public Vector3 rotationOffset;
+}
 
 [CreateAssetMenu(fileName = "WeaponPresentationProfile", menuName = "Weapons/Presentation Profile")]
 public class WeaponPresentationProfile : ScriptableObject
 {
+    [Header("Movement State Poses")]
+    public WeaponMovementPose[] movementPoses =
+    {
+        new WeaponMovementPose { movementState = MovementState.Standing },
+        new WeaponMovementPose { movementState = MovementState.Sprinting },
+        new WeaponMovementPose { movementState = MovementState.Crouching },
+        new WeaponMovementPose { movementState = MovementState.Prone },
+        new WeaponMovementPose { movementState = MovementState.Sliding },
+        new WeaponMovementPose { movementState = MovementState.Jumping }
+    };
+
+public float poseTransitionSpeed = 8f;
     [Header("Idle Sway")]
     public Vector3 idlePositionAmplitude = new Vector3(0.004f, 0.006f, 0.002f);
 

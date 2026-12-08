@@ -12,6 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2061dedace15724449c8ea13807a35b2, type: 3}
   m_Name: M4PresentationProfile
   m_EditorClassIdentifier: Assembly-CSharp::WeaponPresentationProfile
+  movementPoses:
+  - movementState: 0
+    positionOffset: {x: 0, y: 0, z: 0}
+    rotationOffset: {x: 0, y: 0, z: 0}
+  - movementState: 1
+    positionOffset: {x: -0.05, y: -0.02, z: 0}
+    rotationOffset: {x: 10, y: -15, z: 20}
+  - movementState: 2
+    positionOffset: {x: 0, y: 0, z: 0}
+    rotationOffset: {x: 0, y: 0, z: 0}
+  - movementState: 3
+    positionOffset: {x: 0, y: 0, z: 0}
+    rotationOffset: {x: 0, y: 0, z: 0}
+  - movementState: 4
+    positionOffset: {x: 0, y: 0, z: 0}
+    rotationOffset: {x: 0, y: 0, z: 0}
+  - movementState: 5
+    positionOffset: {x: 0, y: 0, z: 0}
+    rotationOffset: {x: 0, y: 0, z: 0}
+  poseTransitionSpeed: 8
   idlePositionAmplitude: {x: 0.0004, y: 0.0005, z: 0.0003}
   idleRotationAmplitude: {x: 0.04, y: 0.05, z: 0.03}
   idleFrequency: 0.7
@@ -20,8 +40,8 @@ MonoBehaviour:
   bobRotationAmplitude: {x: 0.8, y: 0.3, z: 0.4}
   walkPositionAmount: {x: 0.02, y: 0.02, z: 0.02}
   maxWalkPositionOffset: 0.05
-  walkRotationAmount: {x: 2, y: 2, z: 2}
-  maxWalkRotationAngle: 25
+  walkRotationAmount: {x: 2, y: 2, z: 5}
+  maxWalkRotationAngle: 10
   movementSmoothSpeed: 5
   positionSmoothSpeed: 10
   rotationSmoothSpeed: 10
