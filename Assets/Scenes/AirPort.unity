@@ -16360,7 +16360,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1186061282}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 17d12b0d12ee3e64fbe8ca69aed74127, type: 3}
   m_Name: 
@@ -16403,7 +16403,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1186061282}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db53c262feeded04d9ebfb021db3467a, type: 3}
   m_Name: 
@@ -24645,7 +24645,10 @@ PrefabInstance:
       addedObject: {fileID: 1673558715}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b42a885d2a5d4c14c802de4910d9ccee, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1673558717}
+      addedObject: {fileID: 1673558720}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b42a885d2a5d4c14c802de4910d9ccee, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1673558719}
   m_SourcePrefab: {fileID: 100100000, guid: b42a885d2a5d4c14c802de4910d9ccee, type: 3}
 --- !u!4 &1525243659 stripped
 Transform:
@@ -26377,7 +26380,25 @@ MonoBehaviour:
   spine02: {fileID: 620365319}
   spineTarget: {fileID: 1092486504}
   weaponHolderPivot: {fileID: 954661907}
---- !u!114 &1673558717
+--- !u!95 &1673558718 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: b42a885d2a5d4c14c802de4910d9ccee, type: 3}
+  m_PrefabInstance: {fileID: 1525243658}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1673558719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1673558710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266ea9cebaf12704e88fa6390dbd70bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponAnimationController
+  animator: {fileID: 1673558718}
+--- !u!114 &1673558720
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -33665,6 +33686,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: M4
       objectReference: {fileID: 0}
+    - target: {fileID: 8361193319826158766, guid: 387f2b301f16c6641b1a9728375ae679, type: 3}
+      propertyPath: animatorOverrideController
+      value: 
+      objectReference: {fileID: 22100000, guid: 8a4767e4246fbbd4697fb27ae576bddb, type: 2}
     - target: {fileID: 9045137410040530505, guid: 387f2b301f16c6641b1a9728375ae679, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
