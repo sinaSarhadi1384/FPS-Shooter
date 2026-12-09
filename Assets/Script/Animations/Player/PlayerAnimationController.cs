@@ -3,6 +3,9 @@ using UnityEngine;
 [RequireComponent(typeof(Animator))]
 public class PlayerAnimationController : MonoBehaviour
 {
+    [Header("Animation Smoothing")]
+    [SerializeField] private float inputDampTime = 0.12f;
+
     private static readonly int MoveXHash =
         Animator.StringToHash("MoveX");
 
@@ -66,13 +69,29 @@ public class PlayerAnimationController : MonoBehaviour
             velocity.z
         );
 
-        animator.SetFloat(MoveXHash, moveInput.x);
-        animator.SetFloat(MoveYHash, moveInput.y);
+        animator.SetFloat(
+            MoveXHash,
+            moveInput.x,
+            inputDampTime,
+            Time.deltaTime
+        );
+
+        animator.SetFloat(
+            MoveYHash,
+            moveInput.y,
+            inputDampTime,
+            Time.deltaTime
+        );
+
         animator.SetFloat(
             HorizontalSpeedHash,
             horizontalVelocity.magnitude
         );
-        animator.SetFloat(VerticalSpeedHash, velocity.y);
+
+        animator.SetFloat(
+            VerticalSpeedHash,
+            velocity.y
+        );
     }
 
     private void UpdateStateParameters()
