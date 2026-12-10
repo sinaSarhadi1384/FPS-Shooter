@@ -28,7 +28,7 @@ AnimationClip:
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.33333334
-        value: {x: 0, y: 60, z: -90}
+        value: {x: 0, y: 38.437, z: -90}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
@@ -269,7 +269,7 @@ AnimationClip:
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.33333334
-        value: {x: 0.065, y: 0.504, z: 0.135}
+        value: {x: 0.055, y: 0.504, z: 0.398}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
@@ -279,8 +279,8 @@ AnimationClip:
       - serializedVersion: 3
         time: 0.51111114
         value: {x: -0.056, y: 0.504, z: 0.135}
-        inSlope: {x: -0.627, y: 0, z: 0}
-        outSlope: {x: -0.627, y: 0, z: 0}
+        inSlope: {x: -0.597, y: 0, z: 0}
+        outSlope: {x: -0.597, y: 0, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -880,7 +880,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 0.33333334
-        value: 0.065
+        value: 0.055
         inSlope: 0
         outSlope: 0
         tangentMode: 136
@@ -890,8 +890,8 @@ AnimationClip:
       - serializedVersion: 3
         time: 0.51111114
         value: -0.056
-        inSlope: -0.627
-        outSlope: -0.627
+        inSlope: -0.597
+        outSlope: -0.597
         tangentMode: 136
         weightedMode: 0
         inWeight: 0.33333334
@@ -976,7 +976,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 0.33333334
-        value: 0.135
+        value: 0.398
         inSlope: 0
         outSlope: 0
         tangentMode: 136
@@ -1549,7 +1549,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 0.33333334
-        value: 60
+        value: 38.437
         inSlope: 0
         outSlope: 0
         tangentMode: 136
@@ -2026,7 +2026,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalEulerAngles.z
-    path: Lower/Pelvis Target
+    path: Lower/Waist Target
     classID: 4
     script: {fileID: 0}
     flags: 0
@@ -2038,7 +2038,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalEulerAngles.y
-    path: Lower/Pelvis Target
+    path: Lower/Waist Target
     classID: 4
     script: {fileID: 0}
     flags: 0
@@ -2050,7 +2050,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalEulerAngles.x
-    path: Lower/Pelvis Target
+    path: Lower/Waist Target
     classID: 4
     script: {fileID: 0}
     flags: 0
@@ -2134,7 +2134,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalEulerAngles.x
-    path: Lower/Waist Target
+    path: Lower/Pelvis Target
     classID: 4
     script: {fileID: 0}
     flags: 0
@@ -2146,7 +2146,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalEulerAngles.y
-    path: Lower/Waist Target
+    path: Lower/Pelvis Target
     classID: 4
     script: {fileID: 0}
     flags: 0
@@ -2158,7 +2158,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalEulerAngles.z
-    path: Lower/Waist Target
+    path: Lower/Pelvis Target
     classID: 4
     script: {fileID: 0}
     flags: 0
