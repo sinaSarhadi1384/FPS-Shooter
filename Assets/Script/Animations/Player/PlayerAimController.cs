@@ -1,5 +1,7 @@
+
 using UnityEngine;
 
+[DefaultExecutionOrder(100)]
 public class PlayerAimController : MonoBehaviour
 {
     [Header("References")]
@@ -9,45 +11,79 @@ public class PlayerAimController : MonoBehaviour
     [SerializeField] private Transform weaponHolderPivot;
 
     private Quaternion initialTargetRotation;
-    private Quaternion initialCameraLocalRotation;
-    private Quaternion initialWeaponRotation;
 
     private Vector3 initialCameraOffset;
     private Vector3 initialWeaponOffset;
+    private Quaternion initialWeaponRotation;
 
     private float initialPitch;
 
     private void Awake()
     {
-        initialTargetRotation = spineTarget.localRotation;
-        initialCameraLocalRotation = cameraRoot.localRotation;
+        if (cameraRoot == null ||
+            spine02 == null ||
+            spineTarget == null ||
+            weaponHolderPivot == null)
+        {
+            Debug.LogError(
+                "PlayerAimController references are incomplete.",
+                this
+            );
 
+            enabled = false;
+            return;
+        }
+
+        initialTargetRotation = spineTarget.localRotation;
         initialPitch = GetCameraPitch();
 
         Vector3 spinePosition =
             transform.InverseTransformPoint(spine02.position);
 
-        initialCameraOffset =
-            transform.InverseTransformPoint(cameraRoot.position)
-            - spinePosition;
+        Vector3 cameraPosition =
+            transform.InverseTransformPoint(cameraRoot.position);
+
+        initialCameraOffset = cameraPosition - spinePosition;
 
         initialWeaponOffset =
-            transform.InverseTransformPoint(weaponHolderPivot.position)
-            - spinePosition;
+            cameraRoot.InverseTransformPoint(weaponHolderPivot.position);
 
         initialWeaponRotation =
-            Quaternion.Inverse(transform.rotation) *
+            Quaternion.Inverse(cameraRoot.rotation) *
             weaponHolderPivot.rotation;
     }
 
     private void Update()
     {
-        ApplySpineAndWeaponAim();
+        Quaternion aimRotation = GetAimRotation();
+
+        ApplySpineAim(aimRotation);
+        ApplyCameraPosition(aimRotation);
+        ApplyWeaponAim();
     }
 
-    private void LateUpdate()
+    private void ApplySpineAim(Quaternion aimRotation)
     {
-        ApplyCameraAim();
+        spineTarget.localRotation =
+            aimRotation * initialTargetRotation;
+    }
+
+    private void ApplyCameraPosition(Quaternion aimRotation)
+    {
+        Vector3 cameraOffset =
+            transform.rotation *
+            (aimRotation * initialCameraOffset);
+
+        cameraRoot.position =
+            spine02.position + cameraOffset;
+    }
+
+    private void ApplyWeaponAim()
+    {
+        weaponHolderPivot.SetPositionAndRotation(
+            cameraRoot.TransformPoint(initialWeaponOffset),
+            cameraRoot.rotation * initialWeaponRotation
+        );
     }
 
     private Quaternion GetAimRotation()
@@ -55,51 +91,6 @@ public class PlayerAimController : MonoBehaviour
         float pitchDelta = GetCameraPitch() - initialPitch;
 
         return Quaternion.Euler(pitchDelta, 0f, 0f);
-    }
-
-    private void ApplySpineAndWeaponAim()
-    {
-        Quaternion aimRotation = GetAimRotation();
-
-        spineTarget.localRotation =
-            aimRotation * initialTargetRotation;
-
-        Vector3 spinePosition = spine02.position;
-
-        Vector3 weaponOffset =
-            transform.rotation *
-            (aimRotation * initialWeaponOffset);
-
-        Quaternion weaponRotation =
-            transform.rotation *
-            aimRotation *
-            initialWeaponRotation;
-
-        weaponHolderPivot.SetPositionAndRotation(
-            spinePosition + weaponOffset,
-            weaponRotation
-        );
-    }
-
-    private void ApplyCameraAim()
-    {
-        Quaternion aimRotation = GetAimRotation();
-
-        Vector3 spinePosition = spine02.position;
-
-        Vector3 cameraOffset =
-            transform.rotation *
-            (aimRotation * initialCameraOffset);
-
-        Quaternion cameraRotation =
-            transform.rotation *
-            aimRotation *
-            initialCameraLocalRotation;
-
-        cameraRoot.SetPositionAndRotation(
-            spinePosition + cameraOffset,
-            cameraRotation
-        );
     }
 
     private float GetCameraPitch()

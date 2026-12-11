@@ -8,7 +8,6 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private InputHandler inputHandler;
-    [SerializeField] private Transform cameraRoot;
 
     [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 5f;
@@ -66,8 +65,6 @@ public class PlayerMovement : MonoBehaviour
 
         movementCollider = new MovementCollider(
             capsule,
-            cameraRoot,
-            standingHeight,
             stanceTransitionSmoothTime
         );
 

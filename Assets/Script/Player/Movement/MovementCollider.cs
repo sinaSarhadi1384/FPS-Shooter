@@ -4,10 +4,6 @@ using UnityEngine;
 public class MovementCollider
 {
     private readonly CapsuleCollider capsule;
-    private readonly Transform cameraRoot;
-
-    private readonly float standingHeight;
-    private readonly float cameraStandingHeight;
     private readonly float smoothTime;
 
     private float targetHeight;
@@ -16,14 +12,13 @@ public class MovementCollider
     public bool IsChangingHeight =>
         Mathf.Abs(capsule.height - targetHeight) > 0.001f;
 
-    public MovementCollider(CapsuleCollider capsule, Transform cameraRoot, float standingHeight, float smoothTime)
+    public MovementCollider(
+        CapsuleCollider capsule,
+        float smoothTime)
     {
         this.capsule = capsule;
-        this.cameraRoot = cameraRoot;
-        this.standingHeight = standingHeight;
         this.smoothTime = smoothTime;
 
-        cameraStandingHeight = cameraRoot.localPosition.y;
         targetHeight = capsule.height;
     }
 
@@ -59,12 +54,5 @@ public class MovementCollider
 
         capsule.height = height;
         capsule.center = center;
-
-        Vector3 cameraPosition = cameraRoot.localPosition;
-
-        cameraPosition.y =
-            cameraStandingHeight - (standingHeight - height);
-
-        cameraRoot.localPosition = cameraPosition;
     }
 }

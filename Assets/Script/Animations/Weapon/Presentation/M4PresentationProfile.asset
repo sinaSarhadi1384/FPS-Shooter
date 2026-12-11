@@ -20,8 +20,8 @@ MonoBehaviour:
     positionOffset: {x: -0.05, y: -0.02, z: 0}
     rotationOffset: {x: 10, y: -15, z: 20}
   - movementState: 2
-    positionOffset: {x: 0, y: 0.03, z: -0.03}
-    rotationOffset: {x: 0, y: 2, z: 1}
+    positionOffset: {x: 0, y: 0.02, z: 0}
+    rotationOffset: {x: 0, y: 2, z: -1}
   - movementState: 3
     positionOffset: {x: 0, y: 0, z: 0}
     rotationOffset: {x: -3, y: 5, z: -3}

@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(50)]
 [RequireComponent(typeof(Animator))]
 public class PlayerAnimationController : MonoBehaviour
 {
@@ -51,7 +52,7 @@ public class PlayerAnimationController : MonoBehaviour
         ValidateAnimatorParameters();
     }
 
-    private void LateUpdate()
+    private void Update()
     {
         UpdateMovementParameters();
         UpdateStateParameters();
