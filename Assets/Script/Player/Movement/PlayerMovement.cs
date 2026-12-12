@@ -14,6 +14,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float sprintSpeed = 8f;
     [SerializeField] private float crouchSpeed = 2.5f;
     [SerializeField] private float proneSpeed = 1.5f;
+    private float jumpMoveSpeed;
 
     [Header("Jump Settings")]
     [SerializeField] private float jumpHeight = 1.5f;
@@ -250,9 +251,7 @@ public class PlayerMovement : MonoBehaviour
 
         Vector2 input = inputHandler.MoveInput;
 
-        Vector3 direction =
-            transform.forward * input.y +
-            transform.right * input.x;
+        Vector3 direction = transform.forward * input.y + transform.right * input.x;
 
         movementPhysics.Move(direction, GetMovementSpeed());
     }
@@ -269,6 +268,9 @@ public class PlayerMovement : MonoBehaviour
 
             case MovementState.Prone:
                 return proneSpeed;
+
+            case MovementState.Jumping:
+                return jumpMoveSpeed;
 
             default:
                 return walkSpeed;
@@ -297,6 +299,7 @@ public class PlayerMovement : MonoBehaviour
 
         jumpRequested = false;
 
+        jumpMoveSpeed = GetMovementSpeed();
         CurrentState = MovementState.Jumping;
         hasLeftGround = false;
 
