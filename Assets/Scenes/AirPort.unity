@@ -5807,13 +5807,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 573699427}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.30704433, y: -0.2091793, z: 0.09526774, w: 0.92352146}
+  m_LocalRotation: {x: 0.41194454, y: -0.023151707, z: -0.11459428, w: 0.903678}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 37.371, y: -24.365, z: 3.427}
+  m_LocalEulerAnglesHint: {x: 47.665, y: -11.673, z: -19.625}
 --- !u!64 &575277426
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12721,7 +12721,7 @@ MonoBehaviour:
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
-    FieldOfView: 75
+    FieldOfView: 70
     OrthographicSize: 5
     NearClipPlane: 0.01
     FarClipPlane: 500
@@ -18069,7 +18069,7 @@ Transform:
   m_GameObject: {fileID: 1293378795}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0000000074505797, y: -1, z: 0.0000000018626449, w: 0}
-  m_LocalPosition: {x: -0.8699999, y: 0.88699985, z: -0.013999939}
+  m_LocalPosition: {x: -0.8699999, y: 0.742, z: -0.258}
   m_LocalScale: {x: 0.10000004, y: 0.100000024, z: 0.100000024}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19689,7 +19689,7 @@ Camera:
     height: 1
   near clip plane: 0.01
   far clip plane: 500
-  field of view: 75
+  field of view: 70
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -27983,7 +27983,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 0
-  m_NavMeshData: {fileID: 23800000, guid: 71ec2a5588c3a3345803dce20b60b092, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 5f829354a51e12b4f9fd5ea9564014df, type: 2}
   m_BuildHeightMesh: 0
 --- !u!1 &1794131984
 GameObject:
