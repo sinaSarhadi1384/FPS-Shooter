@@ -15,11 +15,26 @@ public class WeaponWalkMotion
         this.inputHandler = inputHandler;
     }
 
-    public void CalculateMotion(WeaponPresentationProfile profile, float deltaTime, out Vector3 positionOffset, out Quaternion rotationOffset)
+    public void CalculateMotion(
+        WeaponPresentationProfile profile,
+        bool isActive,
+        float deltaTime,
+        out Vector3 positionOffset,
+        out Quaternion rotationOffset)
     {
-        Vector2 moveInput = inputHandler.MoveInput;
+        Vector2 moveInput = isActive
+            ? inputHandler.MoveInput
+            : Vector2.zero;
 
-        movementWeight = Mathf.MoveTowards(movementWeight, Mathf.Clamp01(moveInput.magnitude), profile.movementSmoothSpeed * deltaTime);
+        float targetWeight = isActive
+            ? Mathf.Clamp01(moveInput.magnitude)
+            : 0f;
+
+        movementWeight = Mathf.MoveTowards(
+            movementWeight,
+            targetWeight,
+            profile.movementSmoothSpeed * deltaTime
+        );
 
         if (movementWeight > 0.01f)
             bobTimer += deltaTime * profile.bobFrequency;

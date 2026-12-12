@@ -3,6 +3,7 @@ using UnityEngine;
 public class WeaponMotionController : MonoBehaviour
 {
     [SerializeField] private PlayerMovement playerMovement;
+
     [Header("References")]
     [SerializeField] private WeaponPresentation weaponPresentation;
     [SerializeField] private InputHandler inputHandler;
@@ -11,6 +12,7 @@ public class WeaponMotionController : MonoBehaviour
 
     private WeaponIdleSway idleSway;
     private WeaponWalkMotion walkMotion;
+    private WeaponSprintMotion sprintMotion;
     private WeaponAimLag aimLag;
 
     private Vector3 initialPosition;
@@ -26,8 +28,9 @@ public class WeaponMotionController : MonoBehaviour
 
     private void Awake()
     {
-        if (weaponPresentation == null || weaponPresentation.Profile == null || inputHandler == null ||
-            playerRoot == null || cameraRoot == null || playerMovement == null)
+        if (weaponPresentation == null || weaponPresentation.Profile == null ||
+            inputHandler == null || playerRoot == null ||
+            cameraRoot == null || playerMovement == null)
         {
             Debug.LogError(
                 "WeaponMotionController references are incomplete.",
@@ -40,11 +43,12 @@ public class WeaponMotionController : MonoBehaviour
 
         idleSway = new WeaponIdleSway();
         walkMotion = new WeaponWalkMotion(inputHandler);
+        sprintMotion = new WeaponSprintMotion(inputHandler);
         aimLag = new WeaponAimLag(playerRoot, cameraRoot);
 
         initialPosition = transform.localPosition;
         initialRotation = transform.localRotation;
-        
+
         currentMovementState = playerMovement.CurrentState;
         UpdateTargetPose();
     }
@@ -54,6 +58,9 @@ public class WeaponMotionController : MonoBehaviour
         WeaponPresentationProfile profile = weaponPresentation.Profile;
         float deltaTime = Time.deltaTime;
 
+        bool isSprinting =
+            playerMovement.CurrentState == MovementState.Sprinting;
+
         idleSway.CalculateMotion(
             profile,
             out Vector3 idlePosition,
@@ -62,9 +69,18 @@ public class WeaponMotionController : MonoBehaviour
 
         walkMotion.CalculateMotion(
             profile,
+            !isSprinting,
             deltaTime,
             out Vector3 walkPosition,
             out Quaternion walkRotation
+        );
+
+        sprintMotion.CalculateMotion(
+            profile,
+            isSprinting,
+            deltaTime,
+            out Vector3 sprintPosition,
+            out Quaternion sprintRotation
         );
 
         aimLag.CalculateMotion(
@@ -76,9 +92,19 @@ public class WeaponMotionController : MonoBehaviour
 
         UpdateMovementPose(deltaTime);
 
-        Vector3 finalPosition = idlePosition + walkPosition + lagPosition + currentPosePosition;
+        Vector3 finalPosition =
+            idlePosition +
+            walkPosition +
+            sprintPosition +
+            lagPosition +
+            currentPosePosition;
 
-        Quaternion finalRotation = idleRotation * walkRotation * lagRotation * currentPoseRotation;
+        Quaternion finalRotation =
+            idleRotation *
+            walkRotation *
+            sprintRotation *
+            lagRotation *
+            currentPoseRotation;
 
         transform.localPosition = initialPosition + finalPosition;
         transform.localRotation = initialRotation * finalRotation;

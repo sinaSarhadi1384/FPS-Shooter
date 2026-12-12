@@ -3147,7 +3147,7 @@ MonoBehaviour:
   sprintSpeed: 8
   crouchSpeed: 2.5
   proneSpeed: 1.5
-  jumpHeight: 1.5
+  jumpHeight: 2
   slideSpeed: 10
   slideDuration: 0.8
   standingHeight: 1.9
@@ -3426,7 +3426,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1186061282}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 17d12b0d12ee3e64fbe8ca69aed74127, type: 3}
   m_Name: 
@@ -3469,7 +3469,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1186061282}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db53c262feeded04d9ebfb021db3467a, type: 3}
   m_Name: 

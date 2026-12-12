@@ -17,8 +17,8 @@ MonoBehaviour:
     positionOffset: {x: 0, y: 0, z: 0}
     rotationOffset: {x: 0, y: 0, z: 0}
   - movementState: 1
-    positionOffset: {x: -0.05, y: -0.02, z: 0}
-    rotationOffset: {x: 10, y: -15, z: 20}
+    positionOffset: {x: -0.05, y: -0.06, z: 0}
+    rotationOffset: {x: 20, y: -20, z: 10}
   - movementState: 2
     positionOffset: {x: 0, y: 0.02, z: 0}
     rotationOffset: {x: 0, y: 2, z: -1}
@@ -45,6 +45,16 @@ MonoBehaviour:
   movementSmoothSpeed: 5
   positionSmoothSpeed: 10
   rotationSmoothSpeed: 10
+  sprintBobFrequency: 20
+  sprintBobPositionAmplitude: {x: 0.4, y: -0.2, z: 0.1}
+  sprintBobRotationAmplitude: {x: 0, y: -10, z: 10}
+  sprintPositionAmount: {x: 0.2, y: 0.2, z: 0.2}
+  maxSprintPositionOffset: 0.05
+  sprintRotationAmount: {x: -5, y: -5, z: -5}
+  maxSprintRotationAngle: 20
+  sprintMovementSmoothSpeed: 8
+  sprintPositionSmoothSpeed: 12
+  sprintRotationSmoothSpeed: 12
   horizontalLagAmount: 0.003
   verticalLagAmount: 0.002
   backwardLagAmount: 0.0015

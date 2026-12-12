@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System;
 
@@ -25,34 +26,44 @@ public class WeaponPresentationProfile : ScriptableObject
         new WeaponMovementPose { movementState = MovementState.Jumping }
     };
 
-public float poseTransitionSpeed = 8f;
+    public float poseTransitionSpeed = 8f;
+
     [Header("Idle Sway")]
     public Vector3 idlePositionAmplitude = new Vector3(0.004f, 0.006f, 0.002f);
-
     public Vector3 idleRotationAmplitude = new Vector3(0.5f, 0.4f, 0.3f);
-
     public float idleFrequency = 2.5f;
 
     [Header("Walk Motion - Bobbing")]
     public float bobFrequency = 15f;
-
     public Vector3 bobPositionAmplitude = new Vector3(0.01f, 0.02f, 0.01f);
-
     public Vector3 bobRotationAmplitude = new Vector3(2f, 0f, 2f);
 
     [Header("Walk Motion - Movement")]
     public Vector3 walkPositionAmount = new Vector3(0.02f, 0.02f, 0.02f);
-
     public float maxWalkPositionOffset = 0.05f;
-
     public Vector3 walkRotationAmount = new Vector3(2f, 2f, 2f);
-
     public float maxWalkRotationAngle = 25f;
 
     [Header("Walk Motion - Smoothing")]
     public float movementSmoothSpeed = 5f;
     public float positionSmoothSpeed = 10f;
     public float rotationSmoothSpeed = 10f;
+
+    [Header("Sprint Motion - Bobbing")]
+    public float sprintBobFrequency = 20f;
+    public Vector3 sprintBobPositionAmplitude;
+    public Vector3 sprintBobRotationAmplitude;
+
+    [Header("Sprint Motion - Movement")]
+    public Vector3 sprintPositionAmount;
+    public float maxSprintPositionOffset = 0.05f;
+    public Vector3 sprintRotationAmount;
+    public float maxSprintRotationAngle = 20f;
+
+    [Header("Sprint Motion - Smoothing")]
+    public float sprintMovementSmoothSpeed = 8f;
+    public float sprintPositionSmoothSpeed = 12f;
+    public float sprintRotationSmoothSpeed = 12f;
 
     [Header("Aim Lag - Position")]
     public float horizontalLagAmount = 0.0025f;
