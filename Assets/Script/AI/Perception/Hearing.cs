@@ -56,28 +56,27 @@ public class Hearing : MonoBehaviour
             SoundManager.Instance.SoundEmitted -= OnSoundEmitted;
     }
 
-    private void OnSoundEmitted(SoundData soundData)
+    private void OnSoundEmitted(Vector3 position, float intensity)
     {
-        float distance = Vector3.Distance(
-            transform.position,
-            soundData.Position
-        );
+        var distanceVec = transform.position - position;
+        float distance2 = distanceVec.sqrMagnitude;
 
-        if (distance > hearingRange)
+        if (distance2 > hearingRange * hearingRange)
             return;
 
+        float distance = Mathf.Sqrt(distance2);
         float distanceFactor = 1f - distance / hearingRange;
 
-        float receivedIntensity = soundData.Intensity * distanceFactor;
+        float receivedIntensity = intensity * distanceFactor;
 
-        int obstacleCount = CountObstacles(soundData.Position);
+        int obstacleCount = CountObstacles(position);
 
         receivedIntensity *= Mathf.Pow(obstacleAttenuation, obstacleCount);
 
         if (receivedIntensity < minimumAudibleIntensity)
             return;
 
-        soundAwareness.ReportSoundObservation(soundData, receivedIntensity);
+        soundAwareness.ReportSoundObservation(position, receivedIntensity);
     }
 
     private int CountObstacles(Vector3 soundPosition)

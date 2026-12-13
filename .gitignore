@@ -1,38 +1,34 @@
-# Unity gitignore
-Library/
-Temp/
-Logs/
-UserSettings/
-PackageCache/
-*.slnx
-*.user
-*.sln
-*.userprefs
-*.pidb
-*.pdb
-*.suo
-*.obj
-*.cache
-*.dll
-*.exe
-*.master
-*.vspscc
-*.scc
-_ReSharper*/
-*.unityproj
-*.unityproj.user
-*.boo
-*.js
-*.ts
-*.meta.unity
-# Gradle
-.gradle
-# iOS
-build/
-DerivedData/
-# Visual Studio
+
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Pp]ackage[Cc]ache/
+[Bb]uild/
+[Bb]uilds/
+
+# Large 3D Models
+Assets/Model/
+
+# IDE
+.vs/
+.idea/
 *.csproj
 *.sln
+*.slnx
+*.user
+*.userprefs
+*.suo
+
+# Generated files
+*.pidb
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
 # OS
 .DS_Store
 Thumbs.db

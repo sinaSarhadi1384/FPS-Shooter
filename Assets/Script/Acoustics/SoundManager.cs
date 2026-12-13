@@ -5,7 +5,7 @@ public class SoundManager : MonoBehaviour
 {
     public static SoundManager Instance { get; private set; }
 
-    public event Action<SoundData> SoundEmitted;
+    public event Action<Vector3, float> SoundEmitted;
 
     private void Awake()
     {
@@ -29,8 +29,6 @@ public class SoundManager : MonoBehaviour
         if (intensity <= 0f)
             return;
 
-        SoundData soundData = new SoundData(position, intensity);
-
-        SoundEmitted?.Invoke(soundData);
+        SoundEmitted?.Invoke(position, intensity);
     }
 }

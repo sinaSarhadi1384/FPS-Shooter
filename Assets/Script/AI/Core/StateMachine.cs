@@ -23,7 +23,6 @@ public class StateMachine
         isInitialized = true;
 
         currentState.Enter();
-        ProcessPendingTransitions();
     }
 
     public void Update()

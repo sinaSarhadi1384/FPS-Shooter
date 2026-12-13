@@ -14,15 +14,15 @@ public class SoundAwareness : MonoBehaviour
     public Vector3 LastKnownSoundPosition => lastKnownSoundPosition;
     public float LastHeardSoundIntensity => lastHeardSoundIntensity;
 
-    public void ReportSoundObservation(SoundData soundData, float receivedIntensity)
+    public void ReportSoundObservation(Vector3 position, float intensity)
     {
-        if (receivedIntensity <= 0f)
+        if (intensity <= 0f)
             return;
 
-        lastKnownSoundPosition = soundData.Position;
-        lastHeardSoundIntensity = receivedIntensity;
+        lastKnownSoundPosition = position;
+        lastHeardSoundIntensity = intensity;
 
-        if (receivedIntensity < attentionThreshold)
+        if (intensity < attentionThreshold)
             return;
 
         SoundDetected?.Invoke(lastKnownSoundPosition, lastHeardSoundIntensity);
