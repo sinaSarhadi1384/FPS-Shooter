@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(SoundAwareness))]
 public class Hearing : MonoBehaviour
 {
     [Header("Hearing Settings")]

@@ -24,8 +24,11 @@ namespace Game.StateMachines
 
         private State<TEvent> rootState;
 
+        private const int MaxTransitionsPerQueueProcessing = 100;
         private bool isInitialized;
+        private bool isRunning;
         private bool isProcessingQueue;
+        private bool isChangingLifecycle;
 
         public State<TEvent> CurrentState => activePath.Count > 0 ? activePath[activePath.Count - 1] : null;
 
@@ -34,6 +37,8 @@ namespace Game.StateMachines
         public IReadOnlyList<State<TEvent>> ActiveStates => readOnlyActivePath;
 
         public bool IsInitialized => isInitialized;
+
+        public bool IsRunning => isRunning;
 
         public StateMachine()
         {
@@ -175,30 +180,99 @@ namespace Game.StateMachines
                 throw new ArgumentException(
                     "Initial state must be the registered root state.");
 
-            List<State<TEvent>> initialPath =
-                BuildInitialPath(initialState);
-
-            activePath.AddRange(initialPath);
+            ValidateConfiguration();
+            BuildInitialPath(initialState);
 
             isInitialized = true;
 
-            foreach (State<TEvent> state in initialPath)
-                state.Enter();
-
-            ProcessTransitionQueue();
+            Start();
         }
 
-        public void Update()
+        public void Start()
         {
             if (!isInitialized)
+                throw new InvalidOperationException(
+                    "StateMachine has not been initialized.");
+
+            if (isRunning)
+                return;
+
+            if (isProcessingQueue || isChangingLifecycle)
+                throw new InvalidOperationException("Cannot start StateMachine during a state transition or lifecycle operation.");
+
+            List<State<TEvent>> initialPath = BuildInitialPath(rootState);
+
+            isChangingLifecycle = true;
+            isRunning = true;
+
+            try
+            {
+                activePath.AddRange(initialPath);
+
+                foreach (State<TEvent> state in initialPath)
+                {
+                    if (!isRunning)
+                        break;
+
+                    state.Enter();
+                }
+            }
+            finally
+            {
+                isChangingLifecycle = false;
+            }
+
+            if (isRunning)
+                ProcessTransitionQueue();
+        }
+        
+        public void Update()
+        {
+            if (!isRunning)
                 return;
 
             State<TEvent>[] currentPath = activePath.ToArray();
 
             foreach (State<TEvent> state in currentPath)
-                state.Update();
+            {
+                if (!isRunning)
+                    break;
 
-            ProcessTransitionQueue();
+                if (activePath.Contains(state))
+                    state.Update();
+            }
+
+            if (isRunning)
+                ProcessTransitionQueue();
+        }
+
+        public void Stop()
+        {
+            if (!isRunning)
+                return;
+
+            if (isProcessingQueue || isChangingLifecycle)
+                throw new InvalidOperationException("Cannot stop StateMachine during a state transition or lifecycle operation.");
+
+            isChangingLifecycle = true;
+            isRunning = false;
+
+            State<TEvent>[] currentPath = activePath.ToArray();
+
+            activePath.Clear();
+            transitionQueue.Clear();
+
+            try
+            {
+                for (int i = currentPath.Length - 1; i >= 0; i--)
+                    currentPath[i].Exit();
+            }
+            finally
+            {
+                activePath.Clear();
+                transitionQueue.Clear();
+                isChangingLifecycle = false;
+            }
         }
 
         public void SendEvent(TEvent transitionEvent, object data = null)
@@ -206,6 +280,9 @@ namespace Game.StateMachines
             if (!isInitialized)
                 throw new InvalidOperationException(
                     "StateMachine has not been initialized.");
+
+            if (!isRunning)
+                return;
 
             State<TEvent> currentState = CurrentState;
 
@@ -222,8 +299,8 @@ namespace Game.StateMachines
                 throw new InvalidOperationException(
                     "StateMachine has not been initialized.");
 
-            if (!states.Contains(requester))
-                throw new ArgumentException("Requester is not registered.");
+            if (!isRunning || !activePath.Contains(requester))
+                return;
 
             transitionQueue.Enqueue(
                 new TransitionRequest(requester, transitionEvent, data));
@@ -236,10 +313,20 @@ namespace Game.StateMachines
 
             isProcessingQueue = true;
 
+            int processedTransitions = 0;
+
             try
             {
-                while (transitionQueue.Count > 0)
+                while (isRunning && transitionQueue.Count > 0)
                 {
+                    if (processedTransitions >= MaxTransitionsPerQueueProcessing)
+                    {
+                        transitionQueue.Clear();
+
+                        throw new InvalidOperationException(
+                            "Maximum transition limit exceeded. Possible infinite transition loop.");
+                    }
+
                     TransitionRequest request = transitionQueue.Dequeue();
 
                     if (!activePath.Contains(request.Requester))
@@ -252,6 +339,8 @@ namespace Game.StateMachines
                     {
                         continue;
                     }
+
+                    processedTransitions++;
 
                     ExecuteTransition(target, request.Data);
                 }
@@ -286,22 +375,20 @@ namespace Game.StateMachines
         {
             List<State<TEvent>> targetPath = BuildInitialPath(target);
 
-            target.OnTransition(data);
-
             int commonPathLength = 0;
 
-            while (commonPathLength < activePath.Count &&
-                   commonPathLength < targetPath.Count &&
-                   activePath[commonPathLength] == targetPath[commonPathLength])
+            while (commonPathLength < activePath.Count && commonPathLength < targetPath.Count &&
+                activePath[commonPathLength] == targetPath[commonPathLength])
             {
                 commonPathLength++;
             }
 
-            if (commonPathLength == activePath.Count &&
-                commonPathLength == targetPath.Count)
+            if (commonPathLength == activePath.Count && commonPathLength == targetPath.Count)
             {
                 return;
             }
+
+            target.OnTransition(data);
 
             for (int i = activePath.Count - 1; i >= commonPathLength; i--)
                 activePath[i].Exit();
@@ -350,6 +437,31 @@ namespace Game.StateMachines
             }
 
             return path;
+        }
+
+        private void ValidateConfiguration()
+        {
+            if (rootState == null)
+                throw new InvalidOperationException(
+                    "StateMachine does not have a root state.");
+
+            foreach (State<TEvent> state in states)
+            {
+                if (children[state].Count == 0)
+                    continue;
+
+                if (!initialChildren.TryGetValue(
+                    state, out State<TEvent> initialChild))
+                {
+                    throw new InvalidOperationException(
+                        $"State {state.GetType().Name} has children " +
+                        "but no initial child is assigned.");
+                }
+
+                if (!children[state].Contains(initialChild))
+                    throw new InvalidOperationException(
+                        "Initial child is not a valid child of its parent.");
+            }
         }
 
         private void EnsureNotInitialized()

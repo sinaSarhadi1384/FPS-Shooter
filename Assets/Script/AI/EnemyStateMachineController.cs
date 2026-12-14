@@ -3,6 +3,8 @@ using UnityEngine.AI;
 using Game.StateMachines;
 
 [RequireComponent(typeof(Awareness))]
+[RequireComponent(typeof(SoundAwareness))]
+[RequireComponent(typeof(Hearing))]
 [RequireComponent(typeof(Vision))]
 [RequireComponent(typeof(NavMeshNavigation))]
 [RequireComponent(typeof(NavMeshAgent))]

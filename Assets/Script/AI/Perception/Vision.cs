@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Awareness))]
 public class Vision : MonoBehaviour
 {
     [Header("References")]
