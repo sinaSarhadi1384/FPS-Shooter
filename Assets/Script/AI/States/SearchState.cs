@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
+using Game.StateMachines;
 
-public class SearchState : State
+public class SearchState : State<TransitionEvent>
 {
     private readonly INavigation navigation;
     private readonly Awareness awareness;
@@ -11,16 +12,12 @@ public class SearchState : State
     private const int MaxAttempts = 4;
 
     private int currentAttempt;
-
     private Vector3 targetPosition;
 
-    public override StateType Type => StateType.Search;
-
     public SearchState(
-        TransitionTable transitionTable,
         Awareness awareness,
         SoundAwareness soundAwareness,
-        INavigation navigation) : base(transitionTable)
+        INavigation navigation)
     {
         this.awareness = awareness;
         this.soundAwareness = soundAwareness;
@@ -30,7 +27,8 @@ public class SearchState : State
     public override void OnTransition(object data)
     {
         if (data is not Vector3 position)
-            throw new ArgumentException("SearchState requires a target position.");
+            throw new ArgumentException(
+                "SearchState requires a target position.");
 
         targetPosition = position;
     }
@@ -79,8 +77,7 @@ public class SearchState : State
         {
             Vector3 randomPosition = GetRandomPosition(
                 targetPosition,
-                SearchRadius
-            );
+                SearchRadius);
 
             if (!navigation.TryGetValidPosition(
                 randomPosition,
@@ -103,47 +100,39 @@ public class SearchState : State
 
     private Vector3 GetRandomPosition(Vector3 center, float radius)
     {
-        Vector2 randomOffset = UnityEngine.Random.insideUnitCircle * radius;
+        Vector2 randomOffset =
+            UnityEngine.Random.insideUnitCircle * radius;
 
         return center + new Vector3(
             randomOffset.x,
             0f,
-            randomOffset.y
-        );
+            randomOffset.y);
     }
 
     private void OnPlayerIdentified(Transform player)
     {
         RequestTransition(
             TransitionEvent.PlayerDetected,
-            player
-        );
+            player);
     }
 
     private void OnInvestigationRequired(Vector3 position)
     {
         RequestTransition(
             TransitionEvent.InvestigationRequired,
-            position
-        );
+            position);
     }
 
     private void OnSoundDetected(Vector3 position, float intensity)
     {
         RequestTransition(
             TransitionEvent.SoundDetected,
-            position
-        );
+            position);
     }
 
     private bool ShouldSelectNextDestination()
     {
-        if (navigation.HasReachedDestination)
-            return true;
-
-        if (navigation.HasPartialPath)
-            return true;
-
-        return false;
+        return navigation.HasReachedDestination ||
+               navigation.HasPartialPath;
     }
 }

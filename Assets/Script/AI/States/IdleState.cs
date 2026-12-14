@@ -1,13 +1,14 @@
 using UnityEngine;
+using Game.StateMachines;
 
-public class IdleState : State
+public class IdleState : State<TransitionEvent>
 {
     private readonly Awareness awareness;
     private readonly SoundAwareness soundAwareness;
 
-    public override StateType Type => StateType.Idle;
-
-    public IdleState(TransitionTable transitionTable, Awareness awareness, SoundAwareness soundAwareness) : base(transitionTable)
+    public IdleState(
+        Awareness awareness,
+        SoundAwareness soundAwareness)
     {
         this.awareness = awareness;
         this.soundAwareness = soundAwareness;
@@ -31,25 +32,16 @@ public class IdleState : State
 
     private void OnPlayerIdentified(Transform player)
     {
-        RequestTransition(
-            TransitionEvent.PlayerDetected,
-            player
-        );
+        RequestTransition(TransitionEvent.PlayerDetected, player);
     }
 
     private void OnInvestigationRequired(Vector3 position)
     {
-        RequestTransition(
-            TransitionEvent.InvestigationRequired,
-            position
-        );
+        RequestTransition(TransitionEvent.InvestigationRequired, position);
     }
 
     private void OnSoundDetected(Vector3 position, float intensity)
     {
-        RequestTransition(
-            TransitionEvent.SoundDetected,
-            position
-        );
+        RequestTransition(TransitionEvent.SoundDetected, position);
     }
 }

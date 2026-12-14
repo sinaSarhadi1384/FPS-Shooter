@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
+using Game.StateMachines;
 
-public class ChaseState : State
+public class ChaseState : State<TransitionEvent>
 {
     private readonly Awareness awareness;
     private readonly NavigationTargetTracker targetTracker;
@@ -9,10 +10,10 @@ public class ChaseState : State
 
     private Transform target;
 
-    public override StateType Type => StateType.Chase;
-
-    public ChaseState(TransitionTable transitionTable, Awareness awareness,
-        NavigationTargetTracker targetTracker, INavigation navigation) : base(transitionTable)
+    public ChaseState(
+        Awareness awareness,
+        NavigationTargetTracker targetTracker,
+        INavigation navigation)
     {
         this.awareness = awareness;
         this.targetTracker = targetTracker;
@@ -22,7 +23,8 @@ public class ChaseState : State
     public override void OnTransition(object data)
     {
         if (data is not Transform player)
-            throw new ArgumentException("ChaseState requires a Transform target.");
+            throw new ArgumentException(
+                "ChaseState requires a Transform target.");
 
         target = player;
     }
@@ -45,6 +47,8 @@ public class ChaseState : State
 
     private void OnVisualContactLost(Vector3 lastKnownPosition)
     {
-        RequestTransition(TransitionEvent.PlayerLost, lastKnownPosition);
+        RequestTransition(
+            TransitionEvent.PlayerLost,
+            lastKnownPosition);
     }
 }

@@ -1,16 +1,17 @@
 using System;
 using UnityEngine;
+using Game.StateMachines;
 
-public class InvestigateState : State
+public class InvestigateState : State<TransitionEvent>
 {
     private readonly Awareness awareness;
     private readonly INavigation navigation;
 
     private Vector3 targetPosition;
 
-    public override StateType Type => StateType.Investigate;
-
-    public InvestigateState(TransitionTable transitionTable, Awareness awareness, INavigation navigation) : base(transitionTable)
+    public InvestigateState(
+        Awareness awareness,
+        INavigation navigation)
     {
         this.awareness = awareness;
         this.navigation = navigation;
@@ -19,7 +20,8 @@ public class InvestigateState : State
     public override void OnTransition(object data)
     {
         if (data is not Vector3 position)
-            throw new ArgumentException("InvestigateState requires a target position.");
+            throw new ArgumentException(
+                "InvestigateState requires a target position.");
 
         targetPosition = position;
     }
@@ -38,8 +40,7 @@ public class InvestigateState : State
         {
             RequestTransition(
                 TransitionEvent.InvestigationCompleted,
-                targetPosition
-            );
+                targetPosition);
         }
     }
 
@@ -54,7 +55,6 @@ public class InvestigateState : State
     {
         RequestTransition(
             TransitionEvent.PlayerDetected,
-            player
-        );
+            player);
     }
 }
