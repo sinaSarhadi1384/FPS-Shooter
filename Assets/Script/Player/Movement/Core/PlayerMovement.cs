@@ -1,4 +1,5 @@
 using UnityEngine;
+using Game.StateMachines;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(SoundEmitter))]
@@ -13,8 +14,6 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float sprintSpeed = 8f;
     [SerializeField] private float crouchSpeed = 2.5f;
     [SerializeField] private float proneSpeed = 1.5f;
-
-    private float jumpMoveSpeed;
 
     [Header("Jump Settings")]
     [SerializeField] private float jumpHeight = 1.5f;
@@ -45,34 +44,29 @@ public class PlayerMovement : MonoBehaviour
     private SpaceChecker spaceChecker;
     private MovementSound movementSound;
 
-    public MovementState CurrentState { get; private set; } =
-        MovementState.Standing;
+    private StateMachine<PlayerStateEvent> stateMachine;
+
+    public MovementState CurrentState { get; private set; } = MovementState.Standing;
 
     public bool IsGrounded => isGrounded;
 
     public Vector3 Velocity => movementPhysics.Velocity;
 
+    public float VerticalVelocity => movementPhysics.VerticalVelocity;
+
     private bool isGrounded;
     private bool jumpRequested;
-    private bool hasLeftGround;
+
+    private float jumpMoveSpeed;
 
     private Vector3 slideDirection;
     private float slideTimer;
 
     private void Awake()
     {
-        controller = GetComponent<CharacterController>();
-        movementSound = GetComponent<MovementSound>();
-
-        movementPhysics = new MovementPhysics(controller);
-
-        movementCollider = new MovementCollider(
-            controller,
-            stanceTransitionSmoothTime
-        );
-
-        groundChecker = new GroundChecker(controller, groundLayers, groundProbeDistance);
-        spaceChecker = new SpaceChecker(controller);
+        InitializeReferences();
+        InitializeMovementSystems();
+        InitializeStateMachine();
 
         isGrounded = controller.isGrounded;
     }
@@ -94,25 +88,13 @@ public class PlayerMovement : MonoBehaviour
         float deltaTime = Time.deltaTime;
 
         UpdateGroundedState();
+        HandleJumpRequest();
 
-        if (jumpRequested)
-        {
-            HandleJump();
-        }
-
-        if (CurrentState != MovementState.Jumping &&
-            !jumpRequested)
-        {
-            if (CurrentState == MovementState.Sliding)
-                UpdateSlide();
-            else
-                UpdateMovementState();
-        }
+        stateMachine.Update();
 
         movementCollider.Update(deltaTime);
 
-        bool isMoving =
-            inputHandler.MoveInput.sqrMagnitude > 0.01f;
+        bool isMoving = inputHandler.MoveInput.sqrMagnitude > 0.01f;
 
         movementSound.UpdateFootsteps(
             CurrentState,
@@ -125,186 +107,306 @@ public class PlayerMovement : MonoBehaviour
         UpdateGroundedAfterMovement();
     }
 
+    private void InitializeReferences()
+    {
+        controller = GetComponent<CharacterController>();
+
+        movementSound = GetComponent<MovementSound>();
+
+        if (inputHandler == null)
+            inputHandler = GetComponent<InputHandler>();
+    }
+
+    private void InitializeMovementSystems()
+    {
+        movementPhysics = new MovementPhysics(controller);
+
+        movementCollider = new MovementCollider(
+            controller,
+            stanceTransitionSmoothTime
+        );
+
+        groundChecker = new GroundChecker(
+            controller,
+            groundLayers,
+            groundProbeDistance
+        );
+
+        spaceChecker = new SpaceChecker(controller);
+    }
+
+    private void InitializeStateMachine()
+    {
+        stateMachine = new StateMachine<PlayerStateEvent>();
+
+        PlayerRootState rootState = new();
+
+        LocomotionState locomotionState = new(this);
+
+        AirborneState airborneState = new();
+
+        StandingState standingState = new(this, inputHandler);
+        SprintingState sprintingState = new(this, inputHandler);
+        CrouchingState crouchingState = new(this, inputHandler);
+        ProneState proneState = new(this, inputHandler);
+        SlidingState slidingState = new(this, inputHandler);
+
+        JumpingState jumpingState = new(this);
+        FallingState fallingState = new(this);
+
+        RegisterStates(
+            rootState,
+            locomotionState,
+            airborneState,
+            standingState,
+            sprintingState,
+            crouchingState,
+            proneState,
+            slidingState,
+            jumpingState,
+            fallingState
+        );
+
+        RegisterTransitions(
+            locomotionState,
+            standingState,
+            sprintingState,
+            crouchingState,
+            proneState,
+            slidingState,
+            jumpingState,
+            fallingState
+        );
+
+        stateMachine.Initialize(rootState);
+    }
+
+    private void RegisterStates(
+        PlayerRootState root,
+        LocomotionState locomotion,
+        AirborneState airborne,
+        StandingState standing,
+        SprintingState sprinting,
+        CrouchingState crouching,
+        ProneState prone,
+        SlidingState sliding,
+        JumpingState jumping,
+        FallingState falling)
+    {
+        stateMachine.AddState(root);
+
+        stateMachine.AddState(locomotion, root);
+        stateMachine.AddState(airborne, root);
+
+        stateMachine.AddState(standing, locomotion);
+        stateMachine.AddState(sprinting, locomotion);
+        stateMachine.AddState(crouching, locomotion);
+        stateMachine.AddState(prone, locomotion);
+        stateMachine.AddState(sliding, locomotion);
+
+        stateMachine.AddState(jumping, airborne);
+        stateMachine.AddState(falling, airborne);
+
+        stateMachine.SetInitialState(root, locomotion);
+        stateMachine.SetInitialState(locomotion, standing);
+        stateMachine.SetInitialState(airborne, jumping);
+    }
+
+    private void RegisterTransitions(
+        LocomotionState locomotion,
+        StandingState standing,
+        SprintingState sprinting,
+        CrouchingState crouching,
+        ProneState prone,
+        SlidingState sliding,
+        JumpingState jumping,
+        FallingState falling)
+    {
+        stateMachine.AddTransition(
+            locomotion,
+            PlayerStateEvent.StartFalling,
+            falling
+        );
+
+        RegisterJumpTransition(standing, jumping);
+        RegisterJumpTransition(sprinting, jumping);
+        RegisterJumpTransition(crouching, jumping);
+        RegisterJumpTransition(sliding, jumping);
+
+        stateMachine.AddTransition(
+            standing,
+            PlayerStateEvent.MoveToSprinting,
+            sprinting
+        );
+
+        stateMachine.AddTransition(
+            standing,
+            PlayerStateEvent.MoveToCrouching,
+            crouching
+        );
+
+        stateMachine.AddTransition(
+            standing,
+            PlayerStateEvent.MoveToProne,
+            prone
+        );
+
+        stateMachine.AddTransition(
+            standing,
+            PlayerStateEvent.StartSliding,
+            sliding
+        );
+
+        stateMachine.AddTransition(
+            sprinting,
+            PlayerStateEvent.MoveToStanding,
+            standing
+        );
+
+        stateMachine.AddTransition(
+            sprinting,
+            PlayerStateEvent.MoveToCrouching,
+            crouching
+        );
+
+        stateMachine.AddTransition(
+            sprinting,
+            PlayerStateEvent.MoveToProne,
+            prone
+        );
+
+        stateMachine.AddTransition(
+            sprinting,
+            PlayerStateEvent.StartSliding,
+            sliding
+        );
+
+        stateMachine.AddTransition(
+            crouching,
+            PlayerStateEvent.MoveToStanding,
+            standing
+        );
+
+        stateMachine.AddTransition(
+            crouching,
+            PlayerStateEvent.MoveToSprinting,
+            sprinting
+        );
+
+        stateMachine.AddTransition(
+            crouching,
+            PlayerStateEvent.MoveToProne,
+            prone
+        );
+
+        stateMachine.AddTransition(
+            prone,
+            PlayerStateEvent.MoveToStanding,
+            standing
+        );
+
+        stateMachine.AddTransition(
+            prone,
+            PlayerStateEvent.MoveToSprinting,
+            sprinting
+        );
+
+        stateMachine.AddTransition(
+            prone,
+            PlayerStateEvent.MoveToCrouching,
+            crouching
+        );
+
+        stateMachine.AddTransition(
+            sliding,
+            PlayerStateEvent.MoveToStanding,
+            standing
+        );
+
+        stateMachine.AddTransition(
+            sliding,
+            PlayerStateEvent.MoveToCrouching,
+            crouching
+        );
+
+        stateMachine.AddTransition(
+            sliding,
+            PlayerStateEvent.MoveToProne,
+            prone
+        );
+
+        stateMachine.AddTransition(
+            jumping,
+            PlayerStateEvent.StartFalling,
+            falling
+        );
+
+        RegisterLandingTransitions(jumping, standing, sprinting, crouching, prone);
+        RegisterLandingTransitions(falling, standing, sprinting, crouching, prone);
+    }
+
+    private void RegisterJumpTransition(
+        State<PlayerStateEvent> source,
+        JumpingState jumping)
+    {
+        stateMachine.AddTransition(
+            source,
+            PlayerStateEvent.Jump,
+            jumping
+        );
+    }
+
+    private void RegisterLandingTransitions(
+        State<PlayerStateEvent> source,
+        StandingState standing,
+        SprintingState sprinting,
+        CrouchingState crouching,
+        ProneState prone)
+    {
+        stateMachine.AddTransition(
+            source,
+            PlayerStateEvent.LandStanding,
+            standing
+        );
+
+        stateMachine.AddTransition(
+            source,
+            PlayerStateEvent.LandSprinting,
+            sprinting
+        );
+
+        stateMachine.AddTransition(
+            source,
+            PlayerStateEvent.LandCrouching,
+            crouching
+        );
+
+        stateMachine.AddTransition(
+            source,
+            PlayerStateEvent.LandProne,
+            prone
+        );
+    }
+
     private void UpdateGroundedState()
     {
-        isGrounded = groundChecker.IsGrounded(movementPhysics.VerticalVelocity);
-
-        if (CurrentState == MovementState.Jumping && !isGrounded)
-            hasLeftGround = true;
+        isGrounded = groundChecker.IsGrounded(
+            movementPhysics.VerticalVelocity
+        );
     }
 
     private void UpdateGroundedAfterMovement()
     {
-        bool wasGrounded = isGrounded;
-
-        isGrounded = groundChecker.IsGrounded(movementPhysics.VerticalVelocity);
-
-        if (!isGrounded)
-            return;
-
-        if (!wasGrounded)
-        {
-            movementSound.EmitLanding();
-
-            if (CurrentState == MovementState.Jumping && hasLeftGround)
-                ResolveLanding();
-        }
-    }
-
-    private void UpdateMovementState()
-    {
-        if (!isGrounded)
-            return;
-
-        if (inputHandler.IsProne)
-        {
-            TryChangeState(MovementState.Prone);
-            return;
-        }
-
-        if (inputHandler.IsCrouching)
-        {
-            if (inputHandler.IsSprinting && CanStartSlide())
-            {
-                StartSlide();
-                return;
-            }
-
-            TryChangeState(MovementState.Crouching);
-            return;
-        }
-
-        if (CanSprint())
-        {
-            TryChangeState(MovementState.Sprinting);
-            return;
-        }
-
-        TryChangeState(MovementState.Standing);
-    }
-
-    private bool CanSprint()
-    {
-        return isGrounded &&
-               inputHandler.IsSprinting &&
-               inputHandler.MoveInput.y > 0f &&
-               (CurrentState == MovementState.Standing ||
-                CurrentState == MovementState.Sprinting);
-    }
-
-    private bool CanStartSlide()
-    {
-        return CurrentState == MovementState.Standing ||
-               CurrentState == MovementState.Sprinting;
-    }
-
-    private void StartSlide()
-    {
-        if (!TryChangeState(MovementState.Sliding))
-            return;
-
-        Vector2 input = inputHandler.MoveInput;
-
-        Vector3 direction =
-            transform.forward * input.y +
-            transform.right * input.x;
-
-        slideDirection = direction.normalized;
-        slideTimer = slideDuration;
-    }
-
-    private void UpdateSlide()
-    {
-        if (!isGrounded)
-            return;
-
-        if (inputHandler.IsProne)
-        {
-            TryChangeState(MovementState.Prone);
-            return;
-        }
-
-        if (!inputHandler.IsCrouching)
-        {
-            if (!TryChangeState(MovementState.Standing))
-                TryChangeState(MovementState.Crouching);
-
-            return;
-        }
-
-        UpdateSlideDirection();
-
-        slideTimer -= Time.deltaTime;
-
-        if (slideTimer <= 0f)
-            TryChangeState(MovementState.Crouching);
-    }
-
-    private void UpdateSlideDirection()
-    {
-        Vector2 input = inputHandler.MoveInput;
-
-        if (input.y <= 0f)
-            return;
-
-        Vector3 direction =
-            transform.forward * input.y +
-            transform.right * input.x;
-
-        slideDirection = direction.normalized;
-    }
-
-    private void HandleMovement(float deltaTime)
-    {
-        if (CurrentState == MovementState.Sliding)
-        {
-            movementPhysics.Move(
-                slideDirection,
-                slideSpeed,
-                isGrounded,
-                deltaTime
-            );
-
-            return;
-        }
-
-        Vector2 input = inputHandler.MoveInput;
-
-        Vector3 direction =
-            transform.forward * input.y +
-            transform.right * input.x;
-
-        movementPhysics.Move(
-            direction,
-            GetMovementSpeed(),
-            isGrounded,
-            deltaTime
+        isGrounded = groundChecker.IsGrounded(
+            movementPhysics.VerticalVelocity
         );
     }
 
-    private float GetMovementSpeed()
+    private void HandleJumpRequest()
     {
-        switch (CurrentState)
-        {
-            case MovementState.Sprinting:
-                return sprintSpeed;
+        if (!jumpRequested)
+            return;
 
-            case MovementState.Crouching:
-                return crouchSpeed;
-
-            case MovementState.Prone:
-                return proneSpeed;
-
-            case MovementState.Jumping:
-                return jumpMoveSpeed;
-
-            default:
-                return walkSpeed;
-        }
-    }
-
-    private void HandleJump()
-    {
         jumpRequested = false;
 
         if (!isGrounded || CurrentState == MovementState.Prone)
@@ -318,47 +420,24 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        jumpMoveSpeed = CurrentState == MovementState.Sliding
-            ? slideSpeed
-            : GetMovementSpeed();
+        stateMachine.SendEvent(
+            PlayerStateEvent.Jump,
+            GetMovementSpeed()
+        );
+    }
+
+    public void BeginJump(float movementSpeed)
+    {
+        jumpMoveSpeed = movementSpeed;
 
         CurrentState = MovementState.Jumping;
-        hasLeftGround = false;
 
         movementSound.EmitJump();
 
         movementPhysics.Jump(jumpHeight);
     }
 
-    private void ResolveLanding()
-    {
-        hasLeftGround = false;
-
-        if (inputHandler.IsProne)
-        {
-            TryChangeState(MovementState.Prone);
-            return;
-        }
-
-        if (inputHandler.IsCrouching)
-        {
-            TryChangeState(MovementState.Crouching);
-            return;
-        }
-
-        if (TryChangeState(MovementState.Standing))
-        {
-            UpdateMovementState();
-            return;
-        }
-
-        if (TryChangeState(MovementState.Crouching))
-            return;
-
-        TryChangeState(MovementState.Prone);
-    }
-
-    private bool TryChangeState(MovementState newState)
+    public bool TryChangeState(MovementState newState)
     {
         if (CurrentState == newState)
             return true;
@@ -386,20 +465,144 @@ public class PlayerMovement : MonoBehaviour
         return true;
     }
 
+    public bool CanSprint()
+    {
+        return isGrounded &&
+               inputHandler.IsSprinting &&
+               inputHandler.MoveInput.y > 0f &&
+               (CurrentState == MovementState.Standing ||
+                CurrentState == MovementState.Sprinting);
+    }
+
+    public bool TryStartSlide()
+    {
+        if (CurrentState != MovementState.Standing &&
+            CurrentState != MovementState.Sprinting)
+        {
+            return false;
+        }
+
+        if (!TryChangeState(MovementState.Sliding))
+            return false;
+
+        Vector2 input = inputHandler.MoveInput;
+
+        Vector3 direction =
+            transform.forward * input.y +
+            transform.right * input.x;
+
+        slideDirection = direction.normalized;
+
+        slideTimer = slideDuration;
+
+        return true;
+    }
+
+    public void UpdateSlideDirection()
+    {
+        Vector2 input = inputHandler.MoveInput;
+
+        if (input.y <= 0f)
+            return;
+
+        Vector3 direction =
+            transform.forward * input.y +
+            transform.right * input.x;
+
+        slideDirection = direction.normalized;
+    }
+
+    public bool UpdateSlideTimer()
+    {
+        slideTimer -= Time.deltaTime;
+
+        return slideTimer <= 0f;
+    }
+
+    public PlayerStateEvent ResolveLanding()
+    {
+        movementSound.EmitLanding();
+
+        if (inputHandler.IsProne)
+        {
+            if (TryChangeState(MovementState.Prone))
+                return PlayerStateEvent.LandProne;
+        }
+
+        if (inputHandler.IsCrouching)
+        {
+            if (TryChangeState(MovementState.Crouching))
+                return PlayerStateEvent.LandCrouching;
+        }
+
+        if (TryChangeState(MovementState.Standing))
+        {
+            if (CanSprint() &&
+                TryChangeState(MovementState.Sprinting))
+            {
+                return PlayerStateEvent.LandSprinting;
+            }
+
+            return PlayerStateEvent.LandStanding;
+        }
+
+        if (TryChangeState(MovementState.Crouching))
+            return PlayerStateEvent.LandCrouching;
+
+        TryChangeState(MovementState.Prone);
+
+        return PlayerStateEvent.LandProne;
+    }
+
+    private void HandleMovement(float deltaTime)
+    {
+        Vector3 direction = GetMovementDirection();
+
+        movementPhysics.Move(
+            direction,
+            GetMovementSpeed(),
+            isGrounded,
+            deltaTime
+        );
+    }
+
+    private Vector3 GetMovementDirection()
+    {
+        if (CurrentState == MovementState.Sliding)
+            return slideDirection;
+
+        Vector2 input = inputHandler.MoveInput;
+
+        return transform.forward * input.y +
+               transform.right * input.x;
+    }
+
+    private float GetMovementSpeed()
+    {
+        return CurrentState switch
+        {
+            MovementState.Sprinting => sprintSpeed,
+            MovementState.Crouching => crouchSpeed,
+            MovementState.Prone => proneSpeed,
+            MovementState.Sliding => slideSpeed,
+            MovementState.Jumping => jumpMoveSpeed,
+            _ => walkSpeed
+        };
+    }
+
     private void OnJumpPressed()
     {
         jumpRequested = true;
     }
 
-
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        PushableObject pushableObject = hit.collider.GetComponentInParent<PushableObject>();
+        PushableObject pushableObject =
+            hit.collider.GetComponentInParent<PushableObject>();
 
         if (pushableObject == null)
             return;
 
         pushableObject.Push(hit.moveDirection, pushForce);
     }
-
 }
