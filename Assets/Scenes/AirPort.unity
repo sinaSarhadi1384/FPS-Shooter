@@ -3041,7 +3041,7 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 1024
-  groundProbeDistance: 0.2
+  groundProbeDistance: 0.1
   pushForce: 2
 --- !u!114 &1138449735
 MonoBehaviour:
@@ -3227,7 +3227,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDetector
   target: {fileID: 1138449727}
-  targetCollider: {fileID: 0}
+  targetCollider: {fileID: 1138449738}
   eyePoint: {fileID: 341648382}
   detectionRange: 50
   fieldOfView: 120

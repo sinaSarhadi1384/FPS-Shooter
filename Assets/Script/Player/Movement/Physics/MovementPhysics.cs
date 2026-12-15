@@ -16,14 +16,8 @@ public class MovementPhysics
 
     public void Move(Vector3 direction, float speed, bool isGrounded, float deltaTime)
     {
-        if (isGrounded && verticalVelocity < 0f)
-        {
-            verticalVelocity = -2f;
-        }
-        else
-        {
+        if (!isGrounded || verticalVelocity >= 0f)
             verticalVelocity += Physics.gravity.y * deltaTime;
-        }
 
         Vector3 horizontalVelocity = direction * speed;
 

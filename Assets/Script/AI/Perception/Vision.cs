@@ -4,7 +4,7 @@ public class Vision : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Transform target;
-    [SerializeField] private CapsuleCollider targetCollider;
+    [SerializeField] private CharacterController targetCollider;
     [SerializeField] private Transform eyePoint;
 
     [Header("Detection Settings")]
