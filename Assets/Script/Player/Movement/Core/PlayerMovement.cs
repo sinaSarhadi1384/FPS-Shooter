@@ -391,25 +391,15 @@ public class PlayerMovement : MonoBehaviour
         jumpRequested = true;
     }
 
+
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        Rigidbody targetRigidbody = hit.rigidbody;
+        PushableObject pushableObject = hit.collider.GetComponentInParent<PushableObject>();
 
-        if (targetRigidbody == null || targetRigidbody.isKinematic)
+        if (pushableObject == null)
             return;
 
-        if (hit.collider.GetComponentInParent<PushableObject>() == null)
-            return;
-
-        Vector3 pushDirection = hit.moveDirection;
-        pushDirection.y = 0f;
-
-        if (pushDirection.sqrMagnitude < 0.001f)
-            return;
-
-        targetRigidbody.AddForce(
-            pushDirection.normalized * pushForce,
-            ForceMode.Impulse
-        );
+        pushableObject.Push(hit.moveDirection, pushForce);
     }
+
 }
