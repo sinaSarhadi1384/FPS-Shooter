@@ -1300,50 +1300,6 @@ MonoBehaviour:
     m_HintWeight: 1
     m_MaintainTargetPositionOffset: 0
     m_MaintainTargetRotationOffset: 0
---- !u!1 &269258029
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 269258031}
-  - component: {fileID: 269258030}
-  m_Layer: 0
-  m_Name: HFSMTestController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &269258030
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 269258029}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0ac71245d044034eb2c5e396d5f06a2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Game.StateMachines.Tests::Game.StateMachines.Tests.HFSMTestController
---- !u!4 &269258031
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 269258029}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.55007, y: 7.72897, z: 21.16265}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &300551851
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2342,7 +2298,7 @@ Transform:
   m_GameObject: {fileID: 793857619}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
-  m_LocalPosition: {x: -34.43, y: 9.34, z: 46.323997}
+  m_LocalPosition: {x: -34.43, y: 9.34, z: 46.724}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3015,8 +2971,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1138449727}
-  - component: {fileID: 1138449733}
-  - component: {fileID: 1138449731}
+  - component: {fileID: 1138449738}
   - component: {fileID: 1138449735}
   - component: {fileID: 1138449734}
   - component: {fileID: 1138449737}
@@ -3046,33 +3001,6 @@ Transform:
   - {fileID: 1525243659}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!54 &1138449731
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1138449723}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 1
-  m_Constraints: 112
-  m_CollisionDetection: 2
 --- !u!114 &1138449732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3085,29 +3013,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b21ab106b090e8446bb89f03772c4d36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundEmitter
---- !u!136 &1138449733
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1138449723}
-  m_Material: {fileID: 13400000, guid: b84515ca7ffa97f45a3873e145969110, type: 2}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.60414124
-  m_Height: 1.9000001
-  m_Direction: 1
-  m_Center: {x: 0, y: 0.9234474, z: 0.38472748}
 --- !u!114 &1138449734
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3125,7 +3030,7 @@ MonoBehaviour:
   sprintSpeed: 8
   crouchSpeed: 2.5
   proneSpeed: 1.5
-  jumpHeight: 2
+  jumpHeight: 1.2
   slideSpeed: 10
   slideDuration: 0.8
   standingHeight: 1.9
@@ -3136,8 +3041,8 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 1024
-  groundCheckRadius: 0.5
-  groundCheckDistance: 0.5
+  groundProbeDistance: 0.2
+  pushForce: 2
 --- !u!114 &1138449735
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3186,6 +3091,31 @@ MonoBehaviour:
   jumpIntensity: 5
   landingIntensity: 15
   footstepInterval: 0.15
+--- !u!143 &1138449738
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1138449723}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.6
+  m_SlopeLimit: 45
+  m_StepOffset: 0.42
+  m_SkinWidth: 0.03
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1 &1151833430
 GameObject:
   m_ObjectHideFlags: 0
@@ -3297,7 +3227,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDetector
   target: {fileID: 1138449727}
-  targetCollider: {fileID: 1138449733}
+  targetCollider: {fileID: 0}
   eyePoint: {fileID: 341648382}
   detectionRange: 50
   fieldOfView: 120
@@ -3995,7 +3925,7 @@ Transform:
   m_GameObject: {fileID: 1411099507}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: -34.43, y: 9.34, z: 46.323997}
+  m_LocalPosition: {x: -34.43, y: 9.34, z: 46.724}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4100,7 +4030,7 @@ Transform:
   m_GameObject: {fileID: 1467716454}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.52, z: 0.186}
+  m_LocalPosition: {x: 0, y: 1.52, z: -0.214}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4376,7 +4306,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d056a4bcb2f845441962537cd6575e81, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.4
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d056a4bcb2f845441962537cd6575e81, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8724,7 +8654,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1673558710}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b2d8418b0b9634b1892b0268dd9c2743, type: 3}
   m_Name: 
@@ -9721,4 +9651,3 @@ SceneRoots:
   - {fileID: 1138449727}
   - {fileID: 222978766}
   - {fileID: 1690745776}
-  - {fileID: 269258031}

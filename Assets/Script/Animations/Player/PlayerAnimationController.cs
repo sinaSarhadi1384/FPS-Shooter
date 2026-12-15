@@ -30,7 +30,6 @@ public class PlayerAnimationController : MonoBehaviour
 
     private Animator animator;
     private PlayerMovement playerMovement;
-    private Rigidbody playerRigidbody;
     private InputHandler inputHandler;
     private PlayerCamera playerCamera;
 
@@ -39,7 +38,6 @@ public class PlayerAnimationController : MonoBehaviour
         animator = GetComponent<Animator>();
 
         playerMovement = GetComponentInParent<PlayerMovement>();
-        playerRigidbody = GetComponentInParent<Rigidbody>();
         inputHandler = GetComponentInParent<InputHandler>();
         playerCamera = GetComponentInParent<PlayerCamera>();
 
@@ -62,7 +60,7 @@ public class PlayerAnimationController : MonoBehaviour
     private void UpdateMovementParameters()
     {
         Vector2 moveInput = inputHandler.MoveInput;
-        Vector3 velocity = playerRigidbody.linearVelocity;
+        Vector3 velocity = playerMovement.Velocity;
 
         Vector3 horizontalVelocity = new Vector3(
             velocity.x,
@@ -129,12 +127,6 @@ public class PlayerAnimationController : MonoBehaviour
         if (playerMovement == null)
         {
             Debug.LogError("PlayerMovement reference is missing.", this);
-            isValid = false;
-        }
-
-        if (playerRigidbody == null)
-        {
-            Debug.LogError("Player Rigidbody reference is missing.", this);
             isValid = false;
         }
 

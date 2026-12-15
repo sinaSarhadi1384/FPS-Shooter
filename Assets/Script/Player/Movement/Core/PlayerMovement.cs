@@ -1,7 +1,6 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody))]
-[RequireComponent(typeof(CapsuleCollider))]
+[RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(SoundEmitter))]
 [RequireComponent(typeof(MovementSound))]
 public class PlayerMovement : MonoBehaviour
@@ -14,6 +13,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float sprintSpeed = 8f;
     [SerializeField] private float crouchSpeed = 2.5f;
     [SerializeField] private float proneSpeed = 1.5f;
+
     private float jumpMoveSpeed;
 
     [Header("Jump Settings")]
@@ -30,13 +30,14 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float slidingHeight = 0.6f;
     [SerializeField] private float stanceTransitionSmoothTime = 0.15f;
 
-    [Header("Ground Check")]
-    [SerializeField] private LayerMask groundLayers;
-    [SerializeField] private float groundCheckRadius = 0.2f;
-    [SerializeField] private float groundCheckDistance = 0.1f;
+    [Header("Ground Detection")]
+    [SerializeField] private LayerMask groundLayers = ~0;
+    [SerializeField, Min(0.01f)] private float groundProbeDistance = 0.1f;
 
-    private Rigidbody body;
-    private CapsuleCollider capsule;
+    [Header("Push Settings")]
+    [SerializeField] private float pushForce = 2f;
+
+    private CharacterController controller;
 
     private MovementPhysics movementPhysics;
     private MovementCollider movementCollider;
@@ -49,6 +50,8 @@ public class PlayerMovement : MonoBehaviour
 
     public bool IsGrounded => isGrounded;
 
+    public Vector3 Velocity => movementPhysics.Velocity;
+
     private bool isGrounded;
     private bool jumpRequested;
     private bool hasLeftGround;
@@ -58,44 +61,47 @@ public class PlayerMovement : MonoBehaviour
 
     private void Awake()
     {
-        body = GetComponent<Rigidbody>();
-        capsule = GetComponent<CapsuleCollider>();
+        controller = GetComponent<CharacterController>();
         movementSound = GetComponent<MovementSound>();
 
-        movementPhysics = new MovementPhysics(body);
+        movementPhysics = new MovementPhysics(controller);
 
         movementCollider = new MovementCollider(
-            capsule,
+            controller,
             stanceTransitionSmoothTime
         );
 
-        groundChecker = new GroundChecker(
-            capsule,
-            groundLayers,
-            groundCheckRadius,
-            groundCheckDistance
-        );
+        groundChecker = new GroundChecker(controller, groundLayers, groundProbeDistance);
+        spaceChecker = new SpaceChecker(controller);
 
-        spaceChecker = new SpaceChecker(capsule);
-
-        isGrounded = groundChecker.IsGrounded();
+        isGrounded = controller.isGrounded;
     }
 
     private void OnEnable()
     {
-        inputHandler.JumpPressed += OnJumpPressed;
+        if (inputHandler != null)
+            inputHandler.JumpPressed += OnJumpPressed;
     }
 
     private void OnDisable()
     {
-        inputHandler.JumpPressed -= OnJumpPressed;
+        if (inputHandler != null)
+            inputHandler.JumpPressed -= OnJumpPressed;
     }
 
     private void Update()
     {
+        float deltaTime = Time.deltaTime;
+
         UpdateGroundedState();
 
-        if (!jumpRequested && CurrentState != MovementState.Jumping)
+        if (jumpRequested)
+        {
+            HandleJump();
+        }
+
+        if (CurrentState != MovementState.Jumping &&
+            !jumpRequested)
         {
             if (CurrentState == MovementState.Sliding)
                 UpdateSlide();
@@ -103,39 +109,46 @@ public class PlayerMovement : MonoBehaviour
                 UpdateMovementState();
         }
 
-        movementCollider.Update(Time.deltaTime);
+        movementCollider.Update(deltaTime);
 
-        bool isMoving = inputHandler.MoveInput.sqrMagnitude > 0.01f;
+        bool isMoving =
+            inputHandler.MoveInput.sqrMagnitude > 0.01f;
 
         movementSound.UpdateFootsteps(
             CurrentState,
             isGrounded,
             isMoving
         );
-    }
 
-    private void FixedUpdate()
-    {
-        HandleJump();
-        HandleMovement();
+        HandleMovement(deltaTime);
+
+        UpdateGroundedAfterMovement();
     }
 
     private void UpdateGroundedState()
     {
+        isGrounded = groundChecker.IsGrounded(movementPhysics.VerticalVelocity);
+
+        if (CurrentState == MovementState.Jumping && !isGrounded)
+            hasLeftGround = true;
+    }
+
+    private void UpdateGroundedAfterMovement()
+    {
         bool wasGrounded = isGrounded;
-        isGrounded = groundChecker.IsGrounded();
 
-        if (!wasGrounded && isGrounded)
-            movementSound.EmitLanding();
-
-        if (CurrentState != MovementState.Jumping)
-            return;
+        isGrounded = groundChecker.IsGrounded(movementPhysics.VerticalVelocity);
 
         if (!isGrounded)
-            hasLeftGround = true;
+            return;
 
-        if (hasLeftGround && isGrounded)
-            ResolveLanding();
+        if (!wasGrounded)
+        {
+            movementSound.EmitLanding();
+
+            if (CurrentState == MovementState.Jumping && hasLeftGround)
+                ResolveLanding();
+        }
     }
 
     private void UpdateMovementState()
@@ -241,19 +254,32 @@ public class PlayerMovement : MonoBehaviour
         slideDirection = direction.normalized;
     }
 
-    private void HandleMovement()
+    private void HandleMovement(float deltaTime)
     {
         if (CurrentState == MovementState.Sliding)
         {
-            movementPhysics.Move(slideDirection, slideSpeed);
+            movementPhysics.Move(
+                slideDirection,
+                slideSpeed,
+                isGrounded,
+                deltaTime
+            );
+
             return;
         }
 
         Vector2 input = inputHandler.MoveInput;
 
-        Vector3 direction = transform.forward * input.y + transform.right * input.x;
+        Vector3 direction =
+            transform.forward * input.y +
+            transform.right * input.x;
 
-        movementPhysics.Move(direction, GetMovementSpeed());
+        movementPhysics.Move(
+            direction,
+            GetMovementSpeed(),
+            isGrounded,
+            deltaTime
+        );
     }
 
     private float GetMovementSpeed()
@@ -279,31 +305,28 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleJump()
     {
-        if (!jumpRequested)
-            return;
+        jumpRequested = false;
 
         if (!isGrounded || CurrentState == MovementState.Prone)
-        {
-            jumpRequested = false;
             return;
-        }
 
         if (CurrentState != MovementState.Standing &&
             CurrentState != MovementState.Sprinting &&
             CurrentState != MovementState.Crouching &&
             CurrentState != MovementState.Sliding)
         {
-            jumpRequested = false;
             return;
         }
 
-        jumpRequested = false;
+        jumpMoveSpeed = CurrentState == MovementState.Sliding
+            ? slideSpeed
+            : GetMovementSpeed();
 
-        jumpMoveSpeed = GetMovementSpeed();
         CurrentState = MovementState.Jumping;
         hasLeftGround = false;
 
         movementSound.EmitJump();
+
         movementPhysics.Jump(jumpHeight);
     }
 
@@ -348,7 +371,7 @@ public class PlayerMovement : MonoBehaviour
             _ => standingHeight
         };
 
-        if (targetHeight > capsule.height &&
+        if (targetHeight > controller.height &&
             !spaceChecker.CanFit(targetHeight))
         {
             return false;
@@ -366,5 +389,27 @@ public class PlayerMovement : MonoBehaviour
     private void OnJumpPressed()
     {
         jumpRequested = true;
+    }
+
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        Rigidbody targetRigidbody = hit.rigidbody;
+
+        if (targetRigidbody == null || targetRigidbody.isKinematic)
+            return;
+
+        if (hit.collider.GetComponentInParent<PushableObject>() == null)
+            return;
+
+        Vector3 pushDirection = hit.moveDirection;
+        pushDirection.y = 0f;
+
+        if (pushDirection.sqrMagnitude < 0.001f)
+            return;
+
+        targetRigidbody.AddForce(
+            pushDirection.normalized * pushForce,
+            ForceMode.Impulse
+        );
     }
 }
