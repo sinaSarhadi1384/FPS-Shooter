@@ -1,11 +1,13 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
+[RequireComponent(typeof(EnemyMovement))]
 public class NavMeshNavigation : MonoBehaviour, INavigation
 {
     private NavMeshAgent agent;
+    private EnemyMovement movement;
+
     private bool hasDestination;
 
     public bool HasPath => agent.hasPath;
@@ -60,6 +62,16 @@ public class NavMeshNavigation : MonoBehaviour, INavigation
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        movement = GetComponent<EnemyMovement>();
+
+        agent.updatePosition = false;
+    }
+
+    private void Update()
+    {
+        movement.Move(agent.desiredVelocity);
+
+        agent.nextPosition = transform.position;
     }
 
     public bool SetDestination(Vector3 destination)
@@ -89,7 +101,13 @@ public class NavMeshNavigation : MonoBehaviour, INavigation
 
     public bool Warp(Vector3 position)
     {
-        return agent.Warp(position);
+        if (!agent.Warp(position))
+            return false;
+
+        transform.position = position;
+        agent.nextPosition = transform.position;
+
+        return true;
     }
 
     public bool TryGetValidPosition(Vector3 position, float horizontalRange, float verticalRange, out Vector3 validPosition)

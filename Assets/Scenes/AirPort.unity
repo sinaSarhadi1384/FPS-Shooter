@@ -1797,7 +1797,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1186061283}
   - component: {fileID: 1186061297}
-  - component: {fileID: 1186061289}
   - component: {fileID: 1186061288}
   - component: {fileID: 1186061287}
   - component: {fileID: 1186061286}
@@ -1808,6 +1807,7 @@ GameObject:
   - component: {fileID: 1186061284}
   - component: {fileID: 1186061296}
   - component: {fileID: 1186061292}
+  - component: {fileID: 1186061298}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -1862,7 +1862,7 @@ MonoBehaviour:
   detectionRange: 50
   fieldOfView: 120
   detectionInterval: 0.1
-  middlePointHeight: 0.5
+  middlePointHeight: 0.2
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 1024
@@ -1902,8 +1902,8 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: -334000983
   m_Radius: 0.5
-  m_Speed: 10
-  m_Acceleration: 15
+  m_Speed: 5
+  m_Acceleration: 10
   avoidancePriority: 50
   m_AngularSpeed: 1440
   m_StoppingDistance: 3
@@ -1914,33 +1914,6 @@ NavMeshAgent:
   m_BaseOffset: -0.06
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!54 &1186061289
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1186061282}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 1
-  m_Interpolate: 1
-  m_Constraints: 112
-  m_CollisionDetection: 2
 --- !u!114 &1186061291
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2012,14 +1985,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db53c262feeded04d9ebfb021db3467a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundAwarenessDebugUI
---- !u!136 &1186061297
-CapsuleCollider:
+--- !u!143 &1186061297
+CharacterController:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1186061282}
-  m_Material: {fileID: 13400000, guid: b84515ca7ffa97f45a3873e145969110, type: 2}
+  m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -2027,14 +2000,32 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 1.8724768
-  m_Direction: 1
-  m_Center: {x: 0, y: 0.937209, z: 0}
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.6
+  m_SlopeLimit: 45
+  m_StepOffset: 0.42
+  m_SkinWidth: 0.03
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &1186061298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1186061282}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47b08f0b81696ab4fb391be3026c4548, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 1024
+  groundProbeDistance: 0.1
 --- !u!64 &1228335212
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2498,7 +2489,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 0
-  m_NavMeshData: {fileID: 23800000, guid: 5f829354a51e12b4f9fd5ea9564014df, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 4356591886b78a942881f157cbd39397, type: 2}
   m_BuildHeightMesh: 0
 --- !u!64 &1816505732
 MeshCollider:
